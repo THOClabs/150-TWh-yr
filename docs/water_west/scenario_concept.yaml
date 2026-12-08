@@ -1,0 +1,39 @@
+# WATER_WEST — concept scenario (stored idea, NOT yet run through src/run_all.py)
+# Source: docs/water_west/spec_v0.md (owner design conversation 2026-12-08).
+# To activate later: merge into params.yaml under scenarios: and teach run_all.py multi-hub / multi-source.
+id: WATER_WEST
+status: concept
+hub_served_maf_yr:
+  colorado_gap_powell_mead: 4.0      # owner choice; sourced range 1.2-4.1, central 2.5 (notes/D_NOTES.md)
+  western_groundwater_az_nm_nv_ut: 2.0
+  great_salt_lake: 0.8
+  nevada_lake_carson_steady: 5.1     # model hypsometry: 2,000 sq mi x 4.16 ft/yr net evap = 5.3
+  nevada_lake_carson_fill: 8.1       # 254 MAF / 30 yr = 8.5, before evaporation during fill
+  total: 20.0
+coastal_served_maf_yr:
+  central_valley_groundwater: 1.9
+  socal_coast_plus_new_coastal_growth: 8.1
+  total: 10.0
+add_ons_est_maf_yr:
+  colorado_delta_estuary: 1.0        # recommend coastal-served (sea level; Gulf intake south of 29.5N)
+  tulare_lake: [2.0, 3.0]            # coastal side
+  sevier_lake: 1.8                   # max standalone ~750 sq mi (D_NOTES)
+  walker_lake: [0.2, 0.5]
+hubs: [H1, H2, D4]                   # multi-hub; H2/D4 flagged for max dam section > 300 ft (verification F2-08)
+recovery_ratio: 0.45
+scale_check:                          # orchestrator arithmetic, not model runs
+  hub_flow_cfs: 27606
+  coastal_flow_cfs: 13803
+  seawater_intake_maf_yr: 66.7
+  seawater_intake_cfs: 92020
+  brine_maf_yr: 36.7                 # ~51,000 cfs at ~63 g/L; outfall dilution is a physical constraint to model
+  salt_gt_yr: 2.9
+  power_twh_yr: 380                  # 20 MAF x ~17,000 kWh/AF + 10 MAF x ~4,000 kWh/AF
+  power_gw_avg: 43.3
+  solar_sq_mi_for_43gw_avg: 1660     # at 25% CF, ~40 MW/km2; spec's 1,000-1,500 is low
+  carson_drain_years_if_pour_stops: 70   # ~290 ft max depth / 4.16 ft/yr
+open_items:
+  - Multi-hub / multi-source support in run_all.py
+  - Real Carson fill with evaporation during fill (area grows with stage)
+  - Brine outfall dilution capacity at 37 MAF/yr
+  - Game data JSON export (hub_ranking, route profiles, reservoir curves, lake/salinity tables)
