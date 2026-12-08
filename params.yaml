@@ -1,0 +1,101 @@
+# Western Water Hub — every assumption in one place.
+# Each entry: value + units + note/source. Changes require a one-line note in the commit message.
+# Source keys refer to data/SOURCES.md; "brief" = project brief (prior concept work, to be verified).
+
+crs:
+  analysis: "EPSG:5070"   # CONUS Albers equal-area, metres
+  maps: "EPSG:4326"
+
+physics:
+  kwh_per_af_ft_ideal: {value: 1.0236, units: "kWh/(AF*ft)", note: "rho*g*1233.48 m3*0.3048 m /3.6e6; brief"}
+  water_temp_c: {value: 20.0, units: "degC", note: "brief"}
+  kinematic_viscosity_m2s: {value: 1.004e-6, units: "m2/s", note: "water at 20 C"}
+  g_m_s2: {value: 9.80665, units: "m/s2"}
+
+hydraulics:
+  pump_wire_to_water_eff: {value: 0.82, units: "-", note: "brief"}
+  turbine_eff: {value: 0.85, units: "-", note: "brief; round trip ~0.70"}
+  pipe_roughness_mm: {value: 0.3, units: "mm", note: "aged cement-mortar-lined steel; brief"}
+  station_max_lift_ft: {value: 650, units: "ft", note: "brief"}
+  max_working_pressure_head_ft: {value: 760, units: "ft", note: "~330 psi; brief"}
+  min_pressure_head_ft: {value: 20, units: "ft", note: "HGL must stay >= ground + this; assumption"}
+  reference_case:
+    q_cfs_total: {value: 1380, units: "cfs", note: "= 1 MAF/yr; brief"}
+    n_pipes: 2
+    diameter_in: 144
+    expected_velocity_fps: 6.1
+    expected_headloss_ft_per_mi: 3.03
+  candidate_diameters_in: [72, 96, 120, 144, 168, 192, 216]
+  max_pipes_per_corridor: 12
+  design_velocity_fps_max: {value: 10.0, units: "ft/s"}
+  canal:
+    manning_n: {value: 0.014, units: "-", note: "concrete-lined"}
+    max_slope_ft_per_mi: {value: 1.0, units: "ft/mi", note: "assumption: canal option only for gentle gravity reaches"}
+    cost_per_cfs_mi_usd: {value: 30000, units: "USD/(cfs*mi)", note: "PLACEHOLDER, order of CAP/Calif. Aqueduct escalated"}
+  tunnel:
+    cost_per_ft_by_diam_usd: {value: 1.5, units: "USD/(in-dia * LF) multiplier on pipe cost", note: "PLACEHOLDER"}
+    cost_per_mi_usd_mid: {value: 250.0e6, units: "USD/mi for ~25 ft bore", note: "PLACEHOLDER; sensitivity 150-500 M$/mi"}
+    bore_diameter_ft: {value: 25, units: "ft"}
+    max_velocity_fps: {value: 12, units: "ft/s"}
+
+desal:
+  kwh_per_af: {value: 3000, units: "kWh/AF", low: 2000, high: 4000, note: "brief; Carlsbad ~3,500"}
+  recovery_ratio: {value: 0.45, units: "-", note: "seawater RO typical; assumption"}
+  capex_usd_per_af_yr: {value: 20000, units: "USD per AF/yr capacity", low: 12000, high: 30000, note: "PLACEHOLDER; Carlsbad ~$1B/56 kAF/yr ~ $18k"}
+  om_usd_per_af: {value: 250, units: "USD/AF", note: "PLACEHOLDER non-energy O&M"}
+  intake_outfall_usd_per_af_yr: {value: 2000, units: "USD per AF/yr", note: "PLACEHOLDER"}
+
+costs:
+  pipe_usd_per_in_lf: {low: 10, mid: 15, high: 20, units: "USD/(in-dia*LF)", note: "brief"}
+  pump_station_usd_per_mw: {value: 2.5e6, units: "USD/MW installed incl. power supply", note: "brief"}
+  turbine_usd_per_mw: {value: 2.0e6, units: "USD/MW", note: "PLACEHOLDER"}
+  dam_usd_per_cy: {value: 30, units: "USD/yd3 fill", note: "PLACEHOLDER (RCC/rockfill blended)"}
+  soft_cost_adder: {value: 0.40, low: 0.30, high: 0.50, units: "fraction", note: "land, financing, owner's, contingency; brief"}
+  discount_rate: {value: 0.05, units: "-", note: "brief"}
+  life_years: {value: 50, units: "yr", note: "brief"}
+  om_fraction_capex_conveyance: {value: 0.01, units: "1/yr", note: "PLACEHOLDER"}
+
+power:
+  price_usd_per_kwh: [0.01, 0.03, 0.06]
+  gas_heat_rate_btu_per_kwh_hhv: {value: 7800, units: "Btu/kWh", note: "brief"}
+  gas_price_usd_per_mmbtu: {value: 2.50, units: "USD/MMBtu", note: "brief"}
+  storage_arbitrage_spread_usd_per_mwh: {value: 30, units: "USD/MWh", note: "PLACEHOLDER"}
+  storage_cycles_per_yr: {value: 50, units: "full-equivalent cycles/yr", note: "PLACEHOLDER (seasonal-ish large reservoir)"}
+
+demand:   # baseline from brief; Agent D replaces with sourced numbers in data/processed/destinations.csv
+  colorado_gap_maf: {value: 4.0, units: "MAF/yr", note: "brief: 16.5 compact vs ~12.4 avg"}
+  central_valley_overdraft_maf: {value: 1.9, units: "MAF/yr", note: "brief; likely coastal desal"}
+  other_west_overdraft_maf: {value: 2.0, units: "MAF/yr", note: "brief PLACEHOLDER"}
+  great_salt_lake_maf: {value: 0.8, units: "MAF/yr", note: "brief; Utah strike team"}
+  great_salt_lake_target_elev_ft: {value: 4198, units: "ft"}
+  nevada_lake_area_sqmi: {value: 2000, units: "sq mi", options: [500, 1000, 2000, 5000]}
+  nevada_lake_avg_depth_ft: {value: 50, units: "ft"}
+  nevada_lake_fill_years: {value: 20, units: "yr"}
+
+lakes:
+  net_evap_ft_per_yr: {value: 4.0, units: "ft/yr", low: 3.0, high: 5.0, note: "brief; Agent D to verify"}
+  seawater_tds_mg_l: {value: 35000, units: "mg/L"}
+  desal_product_tds_mg_l: {value: 300, units: "mg/L", note: "assumption"}
+
+hub:
+  dam_heights_ft: [50, 100, 150, 200, 250, 300]
+  max_dam_height_ft: {value: 300, units: "ft"}
+
+seismic:
+  fault_buffer_km: {value: 10, units: "km", note: "Quaternary faults within this radius counted as exposure"}
+
+scoring:
+  weights:
+    gravity_fraction: 0.25
+    net_kwh_per_af: 0.20
+    usd_per_af_p01: 0.15
+    usd_per_af_p03: 0.10
+    storage_gwh: 0.10
+    tunnel_km: 0.08
+    max_dam_height_ft: 0.05
+    seismic: 0.07
+
+regions:
+  search_bbox_lonlat: [-120.5, 31.0, -103.0, 42.5]   # UT, NV, AZ, NM, CO, CA interior
+  regional_dem_res_m: 90
+  site_dem_res_m: 30

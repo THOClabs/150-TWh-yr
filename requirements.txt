@@ -1,0 +1,14 @@
+numpy>=1.26
+pandas>=2.1
+pyyaml
+scipy
+geopandas
+shapely
+pyproj
+rasterio
+scikit-image
+networkx
+matplotlib
+folium
+requests
+pytest

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+data/raw/**/*.tif
+data/raw/**/*.zip
+data/raw/**/*.gpkg
+data/raw/**/*.shp
+data/raw/**/*.dbf
+data/raw/**/*.shx
+data/raw/**/*.prj
+data/raw/cache/
+data/processed/**/*.tif
+!data/raw/.gitkeep
