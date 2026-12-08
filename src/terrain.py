@@ -338,16 +338,18 @@ def upstream_seed(z, r, c, axis, crest_ft):
 
 
 def impound(win: Win, dam_rc, crest_ft, seed=None, axis=None, max_dikes=None, max_dike_ft=None,
-            existing_pool_ft=None):
+            existing_pool_ft=None, existing_tol_ft=None):
     """Impound behind a dam at dam_rc to crest_ft. Returns dict with pool + diagnostics, or None.
 
     existing_pool_ft: DEM shows an existing water surface (no bathymetry); cells of that surface
-    (connected to seed, ground < existing + 0.5 ft) are flattened to just below existing_pool_ft so
+    (connected to seed, ground < existing + tol; tol 2 ft at 90 m, 0.5 ft at 30 m where the
+    dam crest itself is resolved) are flattened to just below existing_pool_ft so
     the computed volume is the increment above the existing pool.
     """
     z = win.z
     if existing_pool_ft is not None and seed is not None:
-        water = pool_mask(z, seed, existing_pool_ft + 0.5)
+        tol = (2.0 if win.res > 50 else 0.5) if existing_tol_ft is None else existing_tol_ft
+        water = pool_mask(z, seed, existing_pool_ft + tol)
         z = z.copy()
         z[water] = existing_pool_ft - 0.01
     max_dikes = int(hub_param("max_dikes")) if max_dikes is None else max_dikes
@@ -987,9 +989,16 @@ def run_all(dem_path=DEM90, n_saddles=400, workers=4, verbose=True, saddle_ids=N
     # choose saddles: prominence-ranked, favour 6,000-9,000 ft
     sad = sad.assign(rank_key=sad.prominence_ft * np.where(sad.elev_ft.between(6000, 9000), 1.0, 0.5))
     pick = sad.sort_values("rank_key", ascending=False).head(n_saddles)
-    if saddle_ids is not None:
+    import pickle
+    from .config import DATA_RAW
+    cache = DATA_RAW / "cache" / "B_found.pkl"
+    if saddle_ids == "cache" and cache.exists():  # re-rank previous discovery run without recomputing
+        found = pickle.load(open(cache, "rb"))
+        pick = pick.iloc[0:0]
+    elif saddle_ids is not None:
         pick = pick[pick.saddle_id.isin(set(saddle_ids))]
-    found = []
+    if saddle_ids != "cache":
+        found = []
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(workers) as ex:
         futs = {ex.submit(_search_worker, str(dem_path), (r.lon, r.lat), r.saddle_id): r.saddle_id
@@ -1002,8 +1011,6 @@ def run_all(dem_path=DEM90, n_saddles=400, workers=4, verbose=True, saddle_ids=N
                 continue
             found += res
             log(futs[f], len(res), "sites")
-    import pickle
-    from .config import DATA_RAW
     (DATA_RAW / "cache").mkdir(parents=True, exist_ok=True)
     with open(DATA_RAW / "cache" / "B_found.pkl", "wb") as fh:
         pickle.dump(found, fh)
@@ -1149,6 +1156,9 @@ def refine_named(fetch=True):
         out["H1"] = refine_30m("H1", (P["H1"]["lon"], P["H1"]["lat"]), base_ft=P["H1"]["spill_elev_ft"],
                                heights=list(h.dam_height_ft), upstream_lonlat=(-111.045, 40.146),
                                existing_pool_ft=7602.4, existing_volume_maf=1.1065, side="colorado", fetch=fetch)
+        if out["H1"] is not None:  # MOL = USBR top of inactive pool (no bathymetry in DEM)
+            out["H1"]["mol_ft"] = 7525.0
+            out["H1"].assign(dem="3DEP 30 m").to_csv(OUT_DIR / "H1_curve_30m.csv", index=False)
     if "H2" in P:
         out["H2"] = refine_30m("H2", (P["H2"]["lon"], P["H2"]["lat"]), base_ft=P["H2"]["spill_elev_ft"],
                                heights=dam_heights(), side=P["H2"].get("side", "greatbasin"), fetch=fetch)
