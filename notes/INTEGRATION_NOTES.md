@@ -6,27 +6,24 @@ This file was written by src/run_all.py write_notes() (resize=True).
 ## Results (hub-served demand only; $/AF levelized 50 yr, 5%)
 | scenario | rank | score | gravity frac | pure gravity frac | net kWh/AF | $/AF @1/3/6 c | capex B$ | +lake $/AF @3c | hybrid $/AF @3c |
 |---|---|---|---|---|---|---|---|---|---|
-| B2 | 1 | 0.650 | 0.00 | 0.00 | 11,341 | 3,141 / 3,367 / 3,677 | 233 | 3,404 | nan |
-| D4 | 2 | 0.600 | 0.90 | 0.47 | 16,784 | 3,809 / 4,144 / 4,648 | 280 | 4,275 | 3,441 |
-| H2 | 3 | 0.549 | 0.90 | 0.47 | 16,254 | 3,770 / 4,095 / 4,533 | 277 | 4,244 | 3,405 |
-| H1 | 4 | 0.520 | 0.90 | 0.67 | 19,242 | 4,032 / 4,416 / 4,994 | 295 | 4,484 | 3,457 |
-| D5 | 5 | 0.494 | 0.51 | 0.31 | 16,813 | 3,864 / 4,200 / 4,700 | 284 | 3,997 | 3,435 |
-| B1 | 6 | 0.445 | 0.31 | 0.51 | 16,287 | 4,165 / 4,490 / 4,979 | 308 | 4,782 | 3,691 |
-| D1 | 7 | 0.420 | 0.90 | 0.51 | 18,828 | 4,078 / 4,455 / 5,020 | 299 | 4,565 | 3,446 |
-| D2 | 8 | 0.350 | 0.67 | 0.67 | 20,348 | 4,318 / 4,725 / 5,329 | 316 | 4,747 | 3,486 |
-| D3 | 9 | 0.306 | 0.67 | 0.67 | 20,241 | 4,397 / 4,802 / 5,409 | 322 | 4,817 | 3,491 |
+| H2 | 1 | 0.643 | 0.90 | 0.16 | 14,280 | 3,689 / 3,987 / 4,415 | 274 | 4,154 | 3,401 |
+| B2 | 2 | 0.641 | 0.00 | 0.00 | 10,513 | 3,134 / 3,355 / 3,653 | 234 | 3,390 | nan |
+| D4 | 3 | 0.611 | 0.90 | 0.47 | 16,693 | 3,731 / 4,065 / 4,537 | 274 | 4,192 | 3,420 |
+| D5 | 4 | 0.489 | 0.51 | 0.31 | 16,869 | 3,834 / 4,171 / 4,654 | 282 | 3,983 | 3,427 |
+| H1 | 5 | 0.471 | 0.90 | 0.67 | 19,242 | 4,032 / 4,416 / 4,966 | 295 | 4,473 | 3,449 |
+| B1 | 6 | 0.450 | 0.31 | 0.51 | 16,323 | 4,036 / 4,369 / 4,846 | 298 | 4,598 | 3,674 |
+| D1 | 7 | 0.370 | 0.90 | 0.51 | 18,833 | 4,058 / 4,439 / 4,997 | 298 | 4,511 | 3,434 |
+| D2 | 8 | 0.356 | 0.67 | 0.67 | 20,297 | 4,245 / 4,651 / 5,252 | 310 | 4,676 | 3,474 |
+| D3 | 9 | 0.333 | 0.67 | 0.67 | 20,396 | 4,323 / 4,731 / 5,338 | 316 | 4,731 | 3,481 |
 
-- Top-ranked hub: D4; lowest $/AF hub at $0.03/kWh: H2; B2 (no hub) $/AF @3c 3,367.
+- Top-ranked hub: H2; lowest $/AF hub at $0.03/kWh: H2; B2 (no hub) $/AF @3c 3,355.
 - Coastal-served (Central Valley + SoCal coast) 2.4 MAF/yr: 2,249 USD/AF @3c, 9.8 TWh/yr; identical in all scenarios.
 - Scoring criteria used (weights): {'gravity_fraction': 0.25, 'net_kwh_per_af': 0.2, 'usd_per_af_p01': 0.15, 'usd_per_af_p03': 0.1, 'storage_gwh': 0.1, 'tunnel_km': 0.08, 'max_dam_height_ft': 0.05, 'seismic': 0.07}.
 
 ## Breakeven (hub $/AF = B2 $/AF)
-- D4 vs B2 (top-ranked hub), power_usd_kwh: no crossing in [0, 0.2]: hub - B2 = +614 USD/AF at low end, +1713 at high end (hub more expensive)
-- D4 vs B2 (top-ranked hub), desal.kwh_per_af: no crossing in [500, 6000]: hub - B2 = +775 USD/AF at low end, +779 at high end (hub more expensive)
-- D4 vs B2 (top-ranked hub), hydraulics.tunnel.cost_per_mi_usd_mid: no crossing in [0, 2e+09]: hub - B2 = +715 USD/AF at low end, +1213 at high end (hub more expensive)
-- H2 vs B2 (lowest $/AF hub at $0.03/kWh), power_usd_kwh: no crossing in [0, 0.2]: hub - B2 = +580 USD/AF at low end, +1520 at high end (hub more expensive)
-- H2 vs B2 (lowest $/AF hub at $0.03/kWh), desal.kwh_per_af: no crossing in [500, 6000]: hub - B2 = +726 USD/AF at low end, +730 at high end (hub more expensive)
-- H2 vs B2 (lowest $/AF hub at $0.03/kWh), hydraulics.tunnel.cost_per_mi_usd_mid: no crossing in [0, 2e+09]: hub - B2 = +632 USD/AF at low end, +1398 at high end (hub more expensive)
+- H2 vs B2 (top-ranked hub), power_usd_kwh: no crossing in [0, 0.2]: hub - B2 = +507 USD/AF at low end, +1429 at high end (hub more expensive)
+- H2 vs B2 (top-ranked hub), desal.kwh_per_af: no crossing in [500, 6000]: hub - B2 = +631 USD/AF at low end, +632 at high end (hub more expensive)
+- H2 vs B2 (top-ranked hub), hydraulics.tunnel.cost_per_mi_usd_mid: no crossing in [0, 2e+09]: hub - B2 = +639 USD/AF at low end, +583 at high end (hub more expensive)
 
 ## Prior conclusions (outputs/prior_conclusions.csv)
 - (1) Inland delivery energy is dominated by lift, not desal: **SUPPORTED**

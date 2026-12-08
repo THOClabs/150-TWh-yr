@@ -1,7 +1,4 @@
 comparison,which_hub,variable,units,breakeven_value,search_lo,search_hi,base_value,hub_usd_per_af_at_base,b2_usd_per_af_at_base,explanation
-D4 vs B2,top-ranked hub,power_usd_kwh,USD/kWh,,0.0,0.2,0.03,4144.4772172445255,3367.4911209745296,"no crossing in [0, 0.2]: hub - B2 = +614 USD/AF at low end, +1713 at high end (hub more expensive)"
-D4 vs B2,top-ranked hub,desal.kwh_per_af,kWh/AF,,500.0,6000.0,3000.0,4144.4772172445255,3367.4911209745296,"no crossing in [500, 6000]: hub - B2 = +775 USD/AF at low end, +779 at high end (hub more expensive)"
-D4 vs B2,top-ranked hub,hydraulics.tunnel.cost_per_mi_usd_mid,USD/mi per bore,,0.0,2000000000.0,250000000.0,4144.4772172445255,3367.4911209745296,"no crossing in [0, 2e+09]: hub - B2 = +715 USD/AF at low end, +1213 at high end (hub more expensive)"
-H2 vs B2,lowest $/AF hub at $0.03/kWh,power_usd_kwh,USD/kWh,,0.0,0.2,0.03,4095.375712135266,3367.4911209745296,"no crossing in [0, 0.2]: hub - B2 = +580 USD/AF at low end, +1520 at high end (hub more expensive)"
-H2 vs B2,lowest $/AF hub at $0.03/kWh,desal.kwh_per_af,kWh/AF,,500.0,6000.0,3000.0,4095.375712135266,3367.4911209745296,"no crossing in [500, 6000]: hub - B2 = +726 USD/AF at low end, +730 at high end (hub more expensive)"
-H2 vs B2,lowest $/AF hub at $0.03/kWh,hydraulics.tunnel.cost_per_mi_usd_mid,USD/mi per bore,,0.0,2000000000.0,250000000.0,4095.375712135266,3367.4911209745296,"no crossing in [0, 2e+09]: hub - B2 = +632 USD/AF at low end, +1398 at high end (hub more expensive)"
+H2 vs B2,top-ranked hub,power_usd_kwh,USD/kWh,,0.0,0.2,0.03,3986.71449036154,3354.94281670572,"no crossing in [0, 0.2]: hub - B2 = +507 USD/AF at low end, +1429 at high end (hub more expensive)"
+H2 vs B2,top-ranked hub,desal.kwh_per_af,kWh/AF,,500.0,6000.0,3000.0,3986.71449036154,3354.94281670572,"no crossing in [500, 6000]: hub - B2 = +631 USD/AF at low end, +632 at high end (hub more expensive)"
+H2 vs B2,top-ranked hub,hydraulics.tunnel.cost_per_mi_usd_mid,USD/mi per bore,,0.0,2000000000.0,250000000.0,3986.71449036154,3354.94281670572,"no crossing in [0, 2e+09]: hub - B2 = +639 USD/AF at low end, +583 at high end (hub more expensive)"

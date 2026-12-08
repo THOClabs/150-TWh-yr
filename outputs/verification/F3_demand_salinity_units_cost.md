@@ -40,3 +40,11 @@ Other observations (not FAILs):
 - prior_conclusions (2) calls the 5.33 MAF/yr case "Brief 2,000 sq mi", but it uses Carson's 4.16 ft/yr evaporation. At the brief's 4.0 ft/yr it is 5.12.
 - The +lake 5,000 sq mi sensitivity row uses a Carson row that lake_scenarios flags NOT STANDALONE (merged 732 MAF body). The flag is not carried into sensitivity.csv.
 - Storage arbitrage power limit uses the scenario's total turbine MW. Those turbines are spread along the conveyance routes and are not a hub-to-tailwater pumped-storage plant. This is a PLACEHOLDER credit that is not counted in $/AF.
+
+## Recheck round 1: F3-14 (halite saturation units)
+
+**FAIL (residual).** The core fix is correct. params `lakes.halite_saturation_mg_l` is now 317,000-330,000 mg/L of solution, which matches 26.4 wt% x 1.20 kg/L = 316.8 g/L, and D20 is in SOURCES.md. I recomputed 2,000 sq mi x 50 ft on raw seawater: (317,000-35,000) x 64 MAF / (5.12 MAF/yr x 35,000 mg/L) = 100.6 yr, and 105.4 yr at 330 g/L. salinity_scenarios.csv says 101 / 105 yr, which is within 0.5 yr. Carson 500 sq mi: 27.5 yr expected, 28 in the csv. These pass.
+
+The fix added a new unit error in an output, though. In outputs/prior_conclusions.csv claim (3), the evidence reads "101-105 yr to halite (31-33 g/L)". It should read 317-330 g/L. The cause is src/run_all.py:653, which takes the label as `HALITE_COLS[i][14:-4]`. For "yrs_to_halite_317g_l" that slice returns "31", because `[:-4]` drops "7g_l" when it should drop "g_l". As printed, the halite threshold is 10x too low and sits below the 70 g/L "2x" figure in the same sentence. The fix is to use `[14:-3]`, or to format `HALITE_SAT_MG_L/1000` directly.
+
+Script: verification_scratch/F3_demand_salinity_units_cost/recheck_F3_14.py. pytest: 100 passed.

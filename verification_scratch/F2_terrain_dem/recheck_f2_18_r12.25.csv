@@ -1,0 +1,4 @@
+route,csv_max_nontunnel_ft,corridor_minimax_ft,under_ft,onpath_max_ft,tunnel_mi,endpoints_nodata
+SC_OXNARD__D5,7176,7200,24,7252,0.0,False
+SC_CARLSBAD__H1,7666,7679,13,7804,4.0,False
+SC_OXNARD__D1,7699,7683,-16,7895,9.5,False

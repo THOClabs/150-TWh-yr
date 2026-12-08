@@ -181,3 +181,6 @@ Method: nearest cell of `dem_region_90m.tif` / `dem_region_270m.tif` (EPSG:5070,
 - Dam point plus tunnel line matches the hub_ranking qfault_count for all 8 sites (D2 1).
 - km within the buffer: mine vs model, within 0.4 %. H1 27.45 vs 27.45, H2 34.80 vs 34.78, D1 86.68 vs 86.60, D2 17.02 vs 16.96, D5 2.16 vs 2.16.
 - Caveat already documented in SOURCES.md: there are no Mexican faults in the dataset.
+
+## Recheck round 1
+- F2-15 PASS (recheck round 1): GSL destination datum. Expected 4,198 ft NGVD29 + 3.48 ft (south_arm.csv NAVD88-NGVD29, recomputed 3.480) = 4,201.48 ft NAVD88; got destinations.csv 4,201.48 (diff 0.00 ft), terrain.DESTS 4,201.5 (diff 0.02 ft, within 0.1 ft tol). gsl_stage still indexed in NGVD29 (consistent with its arg). Script: verification_scratch/F2_terrain_dem/recheck_f2_15.py. pytest 100 passed.

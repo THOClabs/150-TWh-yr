@@ -50,6 +50,7 @@ ROUTING_DEFAULTS = {
     "step_mi": 0.5,               # profile sampling
     "profile_min_filter_cells": 3,  # profile ground = cross-track min over +/-(k//2) 270 m cells
     "refine_buffer_km": 4.0,      # corridor half-width for the 270 m path refinement
+    "descend_relief_window_km": 10.0,  # descending legs: ground above the local floor in this window is penalised
     "tunnel_window_mi": 20.0,     # max width of a ridge treated as a tunnel candidate
     "tunnel_min_hump_ft": 100.0,  # min ridge height above envelope to consider a tunnel
     "river_loss_fraction": 0.0,   # PLACEHOLDER natural-channel loss (not modelled)
@@ -200,8 +201,12 @@ def cost_surface_from_array(z_m, cell_m, z_ref_ft=None, ocean=None, a_slope=None
                             passable_rc=None, passable_radius_cells=0, grade_ft=None):
     """Cost per cell [m-equivalent per cell step] from an elevation array (metres).
 
-    grade_ft = (T, tol_up, band): T = target hydraulic grade per cell [ft]; ground above
-    T + tol_up or below T - band is penalised by b per ft (replaces the z_ref term).
+    grade_ft = (T, tol_up, band[, relief_cells]): T = target hydraulic grade per cell [ft]; ground above
+    T + tol_up or below T - band is penalised by b per ft (replaces the z_ref term). relief_cells > 1
+    (descending legs): ground above the lowest ground within a relief_cells x relief_cells window is also
+    penalised by b per ft. A conduit that has descended into a valley and climbs back over a ridge must pump
+    that climb (the pressure was turbined away on the way down), so a descending alignment should keep to
+    the valley floors (fix round 2, F1-14: Lake Mead canyon reach and Black Canyon vs the Black Mountains).
     """
     a = _rp("a_slope") if a_slope is None else a_slope
     b = _rp("b_elev_per_ft") if b_elev is None else b_elev
@@ -215,9 +220,13 @@ def cost_surface_from_array(z_m, cell_m, z_ref_ft=None, ocean=None, a_slope=None
     slope = np.hypot(gx, gy)
     mult = 1.0 + a * slope
     if grade_ft is not None:
-        T, tol_up, band = grade_ft
+        T, tol_up, band = grade_ft[:3]
         zf = z / FT
         mult += b * (np.maximum(0.0, zf - (T + tol_up)) + np.maximum(0.0, (T - band) - zf))
+        rc = int(grade_ft[3]) if len(grade_ft) > 3 and grade_ft[3] else 0
+        if rc > 1 and z.ndim == 2:
+            zr = np.nan_to_num(z, nan=np.nanmax(z) if np.isfinite(z).any() else 0.0)
+            mult += b * np.maximum(0.0, (zr - minimum_filter(zr, size=rc)) / FT)
     elif z_ref_ft is not None:
         mult += b * np.maximum(0.0, z / FT - z_ref_ft)
     cost = cell_m * mult
@@ -235,6 +244,12 @@ def cost_surface_from_array(z_m, cell_m, z_ref_ft=None, ocean=None, a_slope=None
     return cost
 
 
+def _relief_cells(cell_m: float) -> int:
+    """Window [cells, odd] for the descending-leg relief penalty: routing.descend_relief_window_km / cell."""
+    n = int(round(_rp("descend_relief_window_km") * 1000.0 / float(cell_m)))
+    return n + 1 - n % 2 if n > 1 else 0
+
+
 def grade_target(shape, tr, start_xy, start_head_ft, end_xy, end_head_ft):
     """Target hydraulic grade [ft] per cell: linear in d_start / (d_start + d_end)."""
     H, W = shape
@@ -248,7 +263,7 @@ def grade_target(shape, tr, start_xy, start_head_ft, end_xy, end_head_ft):
 
 def cost_surface(dem_path=DEM270, z_ref_ft=None, coarsen=None, passable_lonlat=(), a_slope=None,
                  b_elev=None, start_lonlat=None, start_head_ft=None, end_lonlat=None,
-                 end_head_ft=None):
+                 end_head_ft=None, relief=True):
     """(cost ndarray, transform) on the coarse search grid. See module doc for the formula.
 
     If start/end lon-lat and heads are all given, the elevation term uses the grade corridor
@@ -269,7 +284,7 @@ def cost_surface(dem_path=DEM270, z_ref_ft=None, coarsen=None, passable_lonlat=(
         # descending legs: ground far below the grade line is handled by turbines / pressure breaks, so only
         # ground ABOVE the falling grade line is penalised (fix round 1, F1-14); ascending legs keep the band
         band = float(val(hp.get("max_working_pressure_head_ft", 760))) if asc else 1.0e6
-        grade = (T, tol_up, band)
+        grade = (T, tol_up, band, 0 if (asc or not relief) else _relief_cells(cell))
     return cost_surface_from_array(zc, cell, z_ref_ft, ocean, a_slope, b_elev, prc, R, grade), trc
 
 
@@ -297,7 +312,7 @@ def _polyline(path_rc, tr, start_xy, end_xy):
 
 
 def refine_path(coarse_rc, tr_coarse, start_xy, end_xy, dem_path=DEM270, z_ref_ft=None, grade=None,
-                buffer_km=None, passable_xy=()):
+                buffer_km=None, passable_xy=(), relief=True):
     """Re-run the least-cost search on the full 270 m DEM inside a corridor of +/-buffer_km around the
     coarse (1,080 m) path, so the alignment follows narrow canyon floors / real saddles that the coarse
     polyline cuts across (fix round 1, F1-14). Same cost function as the coarse search.
@@ -337,7 +352,8 @@ def refine_path(coarse_rc, tr_coarse, start_xy, end_xy, dem_path=DEM270, z_ref_f
         hp = load_params().get("hydraulics", {})
         asc = grade[1] > grade[0]
         tol_up = float(val(hp.get("station_max_lift_ft", 650))) if asc else 0.0
-        g = (T, tol_up, float(val(hp.get("max_working_pressure_head_ft", 760))) if asc else 1.0e6)
+        g = (T, tol_up, float(val(hp.get("max_working_pressure_head_ft", 760))) if asc else 1.0e6,
+             0 if (asc or not relief) else _relief_cells(cell))
     cost = cost_surface_from_array(zc, cell, None if g is not None else z_ref_ft, ocean[r0:r1, c0:c1],
                                    None, None, prc, R, g)
     cost = np.where(near, cost, np.inf)
@@ -516,7 +532,7 @@ def least_cost_route(start_lonlat, end_lonlat, dem_path=DEM270, z_ref_ft=None, q
 
 def _routes_from(start_lonlat, ends_lonlat, dem_path=DEM270, z_ref_ft=None, q_cfs=None,
                  power_usd_kwh=None, step_mi=None, coarsen=None, start_head_ft=None,
-                 end_head_ft=None):
+                 end_head_ft=None, relief=True):
     step = _rp("step_mi") if step_mi is None else step_mi
     f = int(_rp("coarsen") if coarsen is None else coarsen)
     zf, trf = _dem_filled(str(dem_path))
@@ -531,7 +547,7 @@ def _routes_from(start_lonlat, ends_lonlat, dem_path=DEM270, z_ref_ft=None, q_cf
         grade = (start_head_ft, end_head_ft)
         cost, tr = cost_surface(dem_path, None, f, [start_lonlat] + list(ends_lonlat),
                                 start_lonlat=tuple(start_lonlat), start_head_ft=start_head_ft,
-                                end_lonlat=tuple(ends_lonlat[0]), end_head_ft=end_head_ft)
+                                end_lonlat=tuple(ends_lonlat[0]), end_head_ft=end_head_ft, relief=relief)
     else:
         cost, tr = cost_surface(dem_path, z_ref_ft, f, [start_lonlat] + list(ends_lonlat))
     s_rc = _rc(tr, *sxy)
@@ -547,13 +563,36 @@ def _routes_from(start_lonlat, ends_lonlat, dem_path=DEM270, z_ref_ft=None, q_cf
         if p is None:
             out.append(None)
             continue
-        fine = refine_path(p, tr, sxy, e, dem_path, z_ref_ft=z_ref_ft, grade=grade)
+        fine = refine_path(p, tr, sxy, e, dem_path, z_ref_ft=z_ref_ft, grade=grade, relief=relief)
         pts = fine if fine is not None else _polyline(p, tr, sxy, e)
         ch, x, y, g = _profile_pts(pts, step, lambda xx, yy: ground_m_profile(xx, yy, dem_path),
                                    abs(float(trf.a)), hc)
         t, _ = flag_tunnels(ch, g, q, power_usd_kwh)
         out.append(_route_df(ch, x, y, g, t))
     return out
+
+
+def best_hub_dest_route(start_lonlat, end_lonlat, dem_path, q_cfs, price, start_head_ft, end_head_ft):
+    """Hub->destination alignment. Descending legs get two candidate alignments from the grade-corridor
+    search, with and without the valley-floor (relief) penalty (routing.descend_relief_window_km), and the
+    one that size_route prices lower (feasible first, then usd_per_af at `price`) is kept. The relief term
+    stops a falling conduit from climbing ridges it must pump over (fix round 2, F1-14) but can lengthen a
+    leg; the hydraulic sizing, not the cost-surface proxy, decides."""
+    kw = dict(q_cfs=q_cfs, power_usd_kwh=price, start_head_ft=start_head_ft, end_head_ft=end_head_ft)
+    cands = [_routes_from(start_lonlat, [end_lonlat], dem_path, relief=True, **kw)[0]]
+    if end_head_ft < start_head_ft:
+        cands.append(_routes_from(start_lonlat, [end_lonlat], dem_path, relief=False, **kw)[0])
+    cands = [c for c in cands if c is not None]
+    if len(cands) <= 1:
+        return cands[0] if cands else None
+
+    def key(r):
+        if len(r) < 2 or r["chainage_mi"].iloc[-1] < 2.0:
+            return (0, 0.0)
+        row = size_route(r, q_cfs, start_head_ft, end_head_ft, price)["row"]
+        u = row["usd_per_af"]
+        return (0 if row["feasible"] else 1, float(u) if np.isfinite(u) else np.inf)
+    return min(cands, key=key)
 
 
 def reverse_route(df: pd.DataFrame) -> pd.DataFrame:
@@ -761,9 +800,8 @@ def route_all(sources=None, hubs=None, destinations=None, power_usd_kwh=None, wr
         rts = _routes_from((h["lon"], h["lat"]), src_ll, dem_path, z_ref_ft=level, q_cfs=q_hub,
                            power_usd_kwh=price)
         for _, d in dest.iterrows():
-            rts += _routes_from((h["lon"], h["lat"]), [(d["lon"], d["lat"])], dem_path,
-                                q_cfs=float(d["maf_yr"]) * CFS_PER_MAFYR, power_usd_kwh=price,
-                                start_head_ft=level, end_head_ft=float(d["elev_ft"]))
+            rts.append(best_hub_dest_route((h["lon"], h["lat"]), (d["lon"], d["lat"]), dem_path,
+                                           float(d["maf_yr"]) * CFS_PER_MAFYR, price, level, float(d["elev_ft"])))
         for k, s in sources.iterrows():
             r = rts[k]
             r = reverse_route(r) if r is not None else None

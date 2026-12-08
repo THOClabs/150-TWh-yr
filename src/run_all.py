@@ -28,7 +28,7 @@ import pandas as pd
 from . import energy_cost as ec
 from . import scoring
 from .config import AF_M3, CFS_PER_MAFYR, DATA_PROC, MI, OUTPUTS, ROOT, load_params, val
-from .demand import HALITE_COLS
+from .demand import HALITE_COLS, HALITE_SAT_MG_L
 
 HUB_IDS = ["H1", "H2", "B1", "D1", "D2", "D3", "D4", "D5"]
 SCEN_ORDER = ["H1", "H2", "B1", "B2", "D1", "D2", "D3", "D4", "D5"]
@@ -195,25 +195,50 @@ class Sizer:
             self.cache_path.parent.mkdir(parents=True, exist_ok=True)
             pickle.dump(self.cache, open(self.cache_path, "wb"))
 
+    _hash: dict = {}
+
+    @classmethod
+    def _file_hash(cls, route_file: str) -> str:
+        """Content hash of the route profile, so a re-routed leg never reuses a stale cached sizing."""
+        if route_file not in cls._hash:
+            import hashlib
+            cls._hash[route_file] = hashlib.md5((ROOT / route_file).read_bytes()).hexdigest()[:12]
+        return cls._hash[route_file]
+
+    def _sized(self, r: dict, q: float, sp: float) -> dict:
+        key = (r["route_file"], self._file_hash(r["route_file"]), round(q, 1), round(float(r["start_ft"]), 1),
+               round(float(r["end_ft"]), 1), round(sp, 4))
+        if key not in self.cache:
+            from . import routing
+            prof = pd.read_csv(ROOT / r["route_file"])
+            s = routing.size_route(prof, q, float(r["start_ft"]), float(r["end_ft"]), sp)
+            self.cache[key] = s["row"]
+            self.n_new += 1
+            if self.n_new % 25 == 0:
+                self.save()
+        return self.cache[key]
+
     def __call__(self, row, af: float, price: float) -> dict:
+        """Leg re-sized for flow af at `price`. Multi-start (fix round 2, F3-23): size_route is a discrete
+        heuristic (ridge-tunnel flags + diameter/pipe-count grid), so the leg is sized at every params price
+        and at `price`, and the candidate with the lowest leg_annual_usd at `price` (the LCOW model) is kept.
+        The candidate set does not depend on `price`, so the leg used at p is never dearer at p than the leg
+        used at another price."""
         r = dict(row)
         r["maf_yr_sized"] = af / 1e6
         if (not self.resize or r.get("design") not in PIPE_DESIGNS or not isinstance(r.get("route_file"), str)
                 or not r.get("route_file")):
             return r
         q = af / 1e6 * CFS_PER_MAFYR
-        key = (r["route_file"], round(q, 1), round(float(r["start_ft"]), 1), round(float(r["end_ft"]), 1),
-               round(price, 4))
-        if key not in self.cache:
-            from . import routing
-            prof = pd.read_csv(ROOT / r["route_file"])
-            s = routing.size_route(prof, q, float(r["start_ft"]), float(r["end_ft"]), price)
-            self.cache[key] = s["row"]
-            self.n_new += 1
-            if self.n_new % 25 == 0:
-                self.save()
-        r.update(self.cache[key])
-        return r
+        best = None
+        for sp in sorted(set(prices()) | {float(price)}):
+            c = dict(r)
+            c.update(self._sized(r, q, sp))
+            c["sized_at_usd_kwh"] = sp
+            u = leg_annual_usd(c, af, price)
+            if best is None or u < best[0] - 1e-6:
+                best = (u, c)
+        return best[1]
 
 
 def shift_end_head(row: dict, new_end_ft: float) -> dict:
@@ -286,8 +311,32 @@ def _reach_mode(I: Inputs, hub_id: str, dest_id: str) -> str:
     return str(I.cand.loc[hub_id, col]) if col and col in I.cand.columns else ""
 
 
+def _needs_hub_tunnel(I: Inputs, hub_id: str, dest_id: str) -> bool:
+    m = _reach_mode(I, hub_id, dest_id)
+    return "tunnel" in m or "spans" in m
+
+
 def build_hub(I: Inputs, sizer: Sizer, hub_id: str, price: float, extra: dict | None = None,
-              direct: dict | None = None, end_heads: dict | None = None) -> dict:
+              direct: dict | None = None, end_heads: dict | None = None, force: dict | None = None) -> dict:
+    """Hub scenario at one power price; least-cost topology under the full LCOW model (fix round 2, F3-23).
+
+    The per-destination river-vs-conduit choice is greedy, but a river leg that leaves through the hub
+    tunnel triggers the shared hub-tunnel capex, which no single option carries. So the greedy topology and
+    the topology with every tunnel-dependent river leg replaced by its best conduit are both built, and the
+    one with the lower energy_cost.usd_per_af at `price` is returned. force={dest_id: design} pins the
+    topology (used by build_all's cross-price pass)."""
+    s0 = _build_hub_one(I, sizer, hub_id, price, extra, direct, end_heads, force, no_tunnel=False)
+    if force is None and any(x["route"]["design"] == "river" and _needs_hub_tunnel(I, hub_id, x["dest_id"])
+                             for x in s0["deliveries"]):
+        s1 = _build_hub_one(I, sizer, hub_id, price, extra, direct, end_heads, None, no_tunnel=True)
+        if s1 is not None and ec.usd_per_af(s1, price) < ec.usd_per_af(s0, price):
+            return s1
+    return s0
+
+
+def _build_hub_one(I: Inputs, sizer: Sizer, hub_id: str, price: float, extra: dict | None = None,
+                   direct: dict | None = None, end_heads: dict | None = None, force: dict | None = None,
+                   no_tunnel: bool = False) -> dict | None:
     """Hub scenario at one power price.
 
     extra: {dest_id: maf} additional hub deliveries (the '+lake' variant).
@@ -311,6 +360,12 @@ def build_hub(I: Inputs, sizer: Sizer, hub_id: str, price: float, extra: dict | 
             choice.append({"dest_id": d, "option": "direct", "eff_usd_per_af": leg_annual_usd(r, af, price) / af})
             continue
         opts = _rows(I, leg="hub_dest", **{"from": hub_id, "to": d})
+        if force and d in force and (opts["design"] == force[d]).any():
+            opts = opts[opts["design"] == force[d]]
+        elif no_tunnel and _needs_hub_tunnel(I, hub_id, d):
+            if not (opts["design"] != "river").any():
+                return None
+            opts = opts[opts["design"] != "river"]
         best = None
         for _, o in opts.iterrows():
             o = o.to_dict()
@@ -324,10 +379,11 @@ def build_hub(I: Inputs, sizer: Sizer, hub_id: str, price: float, extra: dict | 
             r = sizer(o, rel, price)
             cost = (leg_annual_usd(r, rel, price) + (rel - af) * m_sup) / af
             if best is None or cost < best[0]:
-                best = (cost, r, lf)
-        cost, r, lf = best
+                best = (cost, r, lf, o["design"])
+        cost, r, lf, opt = best
         pump, turb = ec._num(r.get("pump_kwh_per_af")), ec._num(r.get("turbine_kwh_per_af"))
         deliveries.append({"dest_id": d, "maf_yr": maf, "route": r, "gravity": pump <= 0.0, "loss_fraction": lf,
+                           "option": opt,
                            "mode": _reach_mode(I, hub_id, d) if r["design"] == "river" else r["design"]})
         choice.append({"dest_id": d, "option": r["design"], "eff_usd_per_af": cost})
     # hub tunnel: used only by river legs that leave through B's tunnel exit
@@ -650,7 +706,7 @@ def prior_conclusions(rank: pd.DataFrame, designs: dict, lake_info: dict, I: Inp
     out.append({"claim": "(3) Terminal lake on raw seawater reaches ~2x seawater in ~13 yr (2,000 sq mi); GSL could take seawater short-term",
                 "verdict": "PARTIAL",
                 "evidence": (f"2,000 sq mi x 50 ft, raw seawater: {g.yrs_to_double:.1f} yr to 2x (70 g/L) -> SUPPORTED; "
-                             f"{g[HALITE_COLS[0]]:.0f}-{g[HALITE_COLS[1]]:.0f} yr to halite ({HALITE_COLS[0][14:-4]}-{HALITE_COLS[1][14:-4]} g/L). Salt load {g.salt_t_per_yr / 1e6:.0f} Mt/yr. "
+                             f"{g[HALITE_COLS[0]]:.0f}-{g[HALITE_COLS[1]]:.0f} yr to halite ({HALITE_SAT_MG_L[0] / 1000:.0f}-{HALITE_SAT_MG_L[1] / 1000:.0f} g/L). Salt load {g.salt_t_per_yr / 1e6:.0f} Mt/yr. "
                              f"GSL south arm (8.5 MAF, {gs.gsl_c0_mg_l / 1000:.0f} g/L, ~{salt_inv:,.0f} Mt salt) + 0.8 MAF/yr seawater: "
                              f"+{gs.salt_t_per_yr / 1e6:.1f} Mt/yr salt, +10% salinity in {gs.yrs_to_rise_10pct:.1f} yr, +25% in "
                              f"{gs.yrs_to_rise_25pct:.1f} yr -> only a few years ('short-term' = <~4 yr), not a sustained supply"),
@@ -720,6 +776,32 @@ def scenario_json(designs: dict, coastal: dict, row: dict) -> dict:
 # --------------------------------------------------------------------------------------
 # main
 # --------------------------------------------------------------------------------------
+def topology(scen: dict) -> dict:
+    """{dest_id: routes_summary option design} of a hub scenario's delivery legs (river / pipe / mixed / canal)."""
+    return {d["dest_id"]: d.get("option", d["route"]["design"]) for d in scen["deliveries"] if not d.get("direct")}
+
+
+def cross_topologies(I: Inputs, sizer: Sizer, sid: str, ds: dict, **kw) -> dict:
+    """Fix round 2 (F3-23): for each params price p, also rebuild the hub scenario at p with the delivery
+    topology chosen at every other price (legs re-sized at p by the multi-start Sizer) and keep the cheapest
+    at p under energy_cost.usd_per_af. With the price-independent leg candidate set this makes the design
+    sized at p the cheapest of the per-price designs at p. Mutates and returns ds = {pkey: scenario}."""
+    for _ in range(3):
+        changed = False
+        tops = {k: topology(v) for k, v in ds.items()}
+        for p in prices():
+            k = pkey(p)
+            for k2, t in tops.items():
+                if k2 == k or t == topology(ds[k]):
+                    continue
+                alt = build_hub(I, sizer, sid, p, force=t, **kw)
+                if ec.usd_per_af(alt, p) < ec.usd_per_af(ds[k], p) - 1e-9:
+                    ds[k], changed = alt, True
+        if not changed:
+            break
+    return ds
+
+
 def build_all(resize: bool = True, verbose: bool = True, sizer: Sizer | None = None):
     """Returns (I, designs{sid:{pkey:scen}}, lake_designs, hybrid_designs, coastal, lake_info)."""
     I = Inputs()
@@ -733,6 +815,10 @@ def build_all(resize: bool = True, verbose: bool = True, sizer: Sizer | None = N
             designs[sid][pkey(p)] = build(I, sizer, sid, p)
             lake_designs[sid][pkey(p)] = build(I, sizer, sid, p, extra={LAKE_DEST: lake["maf_yr"]},
                                                end_heads={LAKE_DEST: lake["wse_ft"]})
+        if sid != "B2":
+            cross_topologies(I, sizer, sid, designs[sid])
+            cross_topologies(I, sizer, sid, lake_designs[sid], extra={LAKE_DEST: lake["maf_yr"]},
+                             end_heads={LAKE_DEST: lake["wse_ft"]})
         if verbose:
             print(f"[run_all] {sid} built ({time.time() - t0:.0f} s, {sizer.n_new} new sizings)", flush=True)
         sizer.save()

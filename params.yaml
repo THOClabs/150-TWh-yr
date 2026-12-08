@@ -136,6 +136,7 @@ routing:
   step_mi: {value: 0.5, units: "mi", note: "profile sampling (Agent C)"}
   profile_min_filter_cells: {value: 3, units: "270 m cells", note: "profile ground = min over +/-(k//2) cells PERPENDICULAR to the path only (alignment may shift +/-270 m sideways, not along the path), sampled on 3DEP 90 m where available; sample = max over its +/-step/2 bin (fix round 1 F2-18; was a 2-D k x k min filter of the 270 m DEM)"}
   refine_buffer_km: {value: 4.0, units: "km", note: "corridor half-width for re-running the least-cost search on the 270 m valley-min DEM around the 1,080 m path (fix round 1 F1-14); algorithm knob"}
+  descend_relief_window_km: {value: 10, units: "km", note: "descending hub->destination legs: ground above the lowest ground within a 10 km x 10 km window is penalised at b_elev_per_ft, so a falling alignment keeps to valley/canyon floors instead of climbing ridges it would have to pump over (fix round 2 F1-14); result insensitive over 5-20 km (B1->CAP lift 1,355-1,359 ft); algorithm knob"}
   tunnel_window_mi: {value: 20, units: "mi", note: "max ridge width treated as tunnel candidate (Agent C)"}
   tunnel_min_hump_ft: {value: 100, units: "ft", note: "min ridge height above envelope to consider a tunnel (Agent C)"}
   river_loss_fraction: {value: 0.05, units: "-", note: "PLACEHOLDER natural-channel transit loss (evap/seepage) for multi-hundred-mile river reaches; integration default (Agent C proposed 0.0 = not modelled)"}

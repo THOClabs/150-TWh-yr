@@ -344,8 +344,19 @@ def basin_hypsometry(seed_lonlat, dem_path: Path = DEM_PATH, window_km: float = 
     n = np.searchsorted(lv_s, elevs, side="right")
     area_m2 = n * cell_m2
     vol_m3 = np.where(n > 0, (elevs * n - np.where(n > 0, cz[np.maximum(n - 1, 0)], 0)) * FT * cell_m2, 0.0)
-    zmin_run = np.minimum.accumulate(zz_s)          # lowest ground among cells flooded so far
-    min_ground = np.where(n > 0, zmin_run[np.maximum(n - 1, 0)], zmin)
+    # floor of the flooded body with the same >=1 sq mi pit rule basin_lake uses for the bed (F3-07 round 2):
+    # the ground elevation below which >=1 sq mi of the flooded cells lie (n1-th lowest flooded cell).
+    n1 = max(int(np.ceil(SQMI_M2 / cell_m2)), 1)
+    floor_at = np.full(len(lv_s), np.nan)            # floor after the first k+1 cells (in flood order) are flooded
+    hp: list[float] = []                             # max-heap (negated) of the n1 lowest ground values so far
+    for idx, g in enumerate(zz_s):
+        if len(hp) < n1:
+            heapq.heappush(hp, -g)
+        elif g < -hp[0]:
+            heapq.heapreplace(hp, -g)
+        if len(hp) >= n1:
+            floor_at[idx] = -hp[0]
+    min_ground = np.where(n >= n1, floor_at[np.maximum(n - 1, 0)], zmin)
     return pd.DataFrame(dict(elev_ft=elevs, area_sqmi=area_m2 / SQMI_M2, volume_maf=vol_m3 / AF_M3 / 1e6,
                              touches_edge=elevs >= edge_level, bed_elev_ft=zmin, min_ground_ft=min_ground))
 

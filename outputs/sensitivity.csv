@@ -1,7 +1,7 @@
 scenario,param,case,param_value,units,power_usd_kwh,usd_per_af,net_kwh_per_af,delivered_maf_yr
 H1,power_usd_per_kwh,low,0.01,USD/kWh,0.01,4031.5,19242.2,4.9
 H1,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4416.34,19242.2,4.9
-H1,power_usd_per_kwh,high,0.06,USD/kWh,0.06,4993.61,19242.2,4.9
+H1,power_usd_per_kwh,high,0.06,USD/kWh,0.06,4965.98,19242.2,4.9
 H1,desal.kwh_per_af,low,2000,kWh/AF,0.03,4385.05,18199.1,4.9
 H1,desal.kwh_per_af,base,3000,kWh/AF,0.03,4416.34,19242.2,4.9
 H1,desal.kwh_per_af,high,4000,kWh/AF,0.03,4447.64,20285.2,4.9
@@ -23,222 +23,222 @@ H1,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,5216.24,19242.2,4.9
 H1,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,5646.47,19338.8,2.2
 H1,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4416.34,19242.2,4.9
 H1,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,4046.33,19201.5,7.6
-H1,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4895.09,19335.9,6.459
-H1,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4483.62,19078.1,8.8455
-H1,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3904.19,18785.7,22.9325
-H2,power_usd_per_kwh,low,0.01,USD/kWh,0.01,3770.29,16254.1,4.9
-H2,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4095.38,16254.1,4.9
-H2,power_usd_per_kwh,high,0.06,USD/kWh,0.06,4532.64,16254.1,4.9
-H2,desal.kwh_per_af,low,2000,kWh/AF,0.03,4064.73,15232.8,4.9
-H2,desal.kwh_per_af,base,3000,kWh/AF,0.03,4095.38,16254.1,4.9
-H2,desal.kwh_per_af,high,4000,kWh/AF,0.03,4126.02,17275.5,4.9
-H2,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,3845.63,16254.1,4.9
-H2,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,4095.38,16254.1,4.9
-H2,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,4345.12,16254.1,4.9
-H2,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,4049.68,16254.1,4.9
-H2,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,4095.38,16254.1,4.9
-H2,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,4209.6,16254.1,4.9
-H2,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,4091.38,16232.5,4.9
-H2,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,4095.38,16254.1,4.9
-H2,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,4099.37,16275.8,4.9
-H2,costs.soft_cost_adder,low,0.3,fraction,0.03,3855.99,16254.1,4.9
-H2,costs.soft_cost_adder,base,0.4,fraction,0.03,4095.38,16254.1,4.9
-H2,costs.soft_cost_adder,high,0.5,fraction,0.03,4334.76,16254.1,4.9
-H2,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,3468.77,16254.1,4.9
-H2,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,4095.38,16254.1,4.9
-H2,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,4878.63,16254.1,4.9
-H2,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,5138.56,16297.9,2.2
-H2,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4095.38,16254.1,4.9
-H2,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,3776.85,16246.6,7.6
-H2,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4571.21,16810.6,6.459
-H2,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4244.12,16999.6,8.8455
-H2,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3795.83,17449.9,22.9325
-B1,power_usd_per_kwh,low,0.01,USD/kWh,0.01,4164.63,16286.8,4.9
-B1,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4490.37,16286.8,4.9
-B1,power_usd_per_kwh,high,0.06,USD/kWh,0.06,4978.97,16286.8,4.9
-B1,desal.kwh_per_af,low,2000,kWh/AF,0.03,4456.56,15159.7,4.9
-B1,desal.kwh_per_af,base,3000,kWh/AF,0.03,4490.37,16286.8,4.9
-B1,desal.kwh_per_af,high,4000,kWh/AF,0.03,4524.18,17413.9,4.9
-B1,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,4176.25,16286.8,4.9
-B1,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,4490.37,16286.8,4.9
-B1,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,4804.49,16286.8,4.9
-B1,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,4367.36,16286.8,4.9
-B1,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,4490.37,16286.8,4.9
-B1,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,4797.89,16286.8,4.9
-B1,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,4415.31,15940.5,4.9
-B1,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,4490.37,16286.8,4.9
-B1,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,4565.43,16633,4.9
-B1,costs.soft_cost_adder,low,0.3,fraction,0.03,4224.84,16286.8,4.9
-B1,costs.soft_cost_adder,base,0.4,fraction,0.03,4490.37,16286.8,4.9
-B1,costs.soft_cost_adder,high,0.5,fraction,0.03,4755.9,16286.8,4.9
-B1,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,3798.89,16286.8,4.9
-B1,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,4490.37,16286.8,4.9
-B1,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,5354.72,16286.8,4.9
-B1,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,6080.04,17712.7,2.2
-B1,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4490.37,16286.8,4.9
-B1,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,3928.16,15640.2,7.6
-B1,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,5206.93,15921.9,6.459
-B1,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4782.15,16486.9,8.8455
-B1,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4222.87,17562.6,22.9325
-B2,power_usd_per_kwh,low,0.01,USD/kWh,0.01,3140.67,11340.8,4.9
-B2,power_usd_per_kwh,base,0.03,USD/kWh,0.03,3367.49,11340.8,4.9
-B2,power_usd_per_kwh,high,0.06,USD/kWh,0.06,3677.33,11340.8,4.9
-B2,desal.kwh_per_af,low,2000,kWh/AF,0.03,3337.49,10340.8,4.9
-B2,desal.kwh_per_af,base,3000,kWh/AF,0.03,3367.49,11340.8,4.9
-B2,desal.kwh_per_af,high,4000,kWh/AF,0.03,3397.49,12340.8,4.9
-B2,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,3131.98,11340.8,4.9
-B2,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,3367.49,11340.8,4.9
-B2,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,3603.01,11340.8,4.9
-B2,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,3360.09,11340.8,4.9
-B2,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,3367.49,11340.8,4.9
-B2,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,3386,11340.8,4.9
-B2,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,3367.49,11340.8,4.9
-B2,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,3367.49,11340.8,4.9
-B2,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,3367.49,11340.8,4.9
-B2,costs.soft_cost_adder,low,0.3,fraction,0.03,3169.11,11340.8,4.9
-B2,costs.soft_cost_adder,base,0.4,fraction,0.03,3367.49,11340.8,4.9
-B2,costs.soft_cost_adder,high,0.5,fraction,0.03,3565.87,11340.8,4.9
-B2,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,2753.99,11340.8,4.9
-B2,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,3367.49,11340.8,4.9
-B2,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,4134.37,11340.8,4.9
-B2,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,4224.88,10869.3,2.2
-B2,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,3367.49,11340.8,4.9
-B2,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,3098.28,11156.9,7.6
-B2,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3612.48,11731.3,6.459
-B2,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3403.76,12078.4,8.8455
-B2,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3095.3,12791.6,22.9325
-D1,power_usd_per_kwh,low,0.01,USD/kWh,0.01,4078.5,18827.8,4.9
-D1,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4455.05,18827.8,4.9
-D1,power_usd_per_kwh,high,0.06,USD/kWh,0.06,5019.89,18827.8,4.9
-D1,desal.kwh_per_af,low,2000,kWh/AF,0.03,4424.1,17795.9,4.9
-D1,desal.kwh_per_af,base,3000,kWh/AF,0.03,4455.05,18827.8,4.9
-D1,desal.kwh_per_af,high,4000,kWh/AF,0.03,4486.01,19859.8,4.9
-D1,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,4143.9,18827.8,4.9
-D1,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,4455.05,18827.8,4.9
-D1,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,4766.21,18827.8,4.9
-D1,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,4410.67,18827.8,4.9
-D1,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,4455.05,18827.8,4.9
-D1,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,4566.02,18827.8,4.9
-D1,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,4451.01,18804.4,4.9
-D1,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,4455.05,18827.8,4.9
-D1,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,4459.09,18851.3,4.9
-D1,costs.soft_cost_adder,low,0.3,fraction,0.03,4195.82,18827.8,4.9
-D1,costs.soft_cost_adder,base,0.4,fraction,0.03,4455.05,18827.8,4.9
-D1,costs.soft_cost_adder,high,0.5,fraction,0.03,4714.28,18827.8,4.9
-D1,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,3821.95,18827.8,4.9
-D1,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,4455.05,18827.8,4.9
-D1,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,5246.44,18827.8,4.9
-D1,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,5653.41,19037.7,2.2
-D1,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4455.05,18827.8,4.9
-D1,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,4079.97,18896.5,7.6
-D1,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4970.81,19416,6.459
-D1,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4564.96,19119.8,8.8455
-D1,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4035.72,18763.6,22.9325
-D2,power_usd_per_kwh,low,0.01,USD/kWh,0.01,4317.9,20348.3,4.9
-D2,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4724.87,20348.3,4.9
-D2,power_usd_per_kwh,high,0.06,USD/kWh,0.06,5328.94,20348.3,4.9
-D2,desal.kwh_per_af,low,2000,kWh/AF,0.03,4693.54,19304.2,4.9
-D2,desal.kwh_per_af,base,3000,kWh/AF,0.03,4724.87,20348.3,4.9
-D2,desal.kwh_per_af,high,4000,kWh/AF,0.03,4756.19,21392.4,4.9
-D2,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,4345.51,20348.3,4.9
-D2,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,4724.87,20348.3,4.9
-D2,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,5104.23,20348.3,4.9
-D2,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,4694.16,20348.3,4.9
-D2,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,4724.87,20348.3,4.9
-D2,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,4801.63,20348.3,4.9
-D2,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,4717.87,20307.3,4.9
-D2,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,4724.87,20348.3,4.9
-D2,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,4731.86,20389.2,4.9
-D2,costs.soft_cost_adder,low,0.3,fraction,0.03,4449.86,20348.3,4.9
-D2,costs.soft_cost_adder,base,0.4,fraction,0.03,4724.87,20348.3,4.9
-D2,costs.soft_cost_adder,high,0.5,fraction,0.03,4999.87,20348.3,4.9
-D2,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,4084.32,20348.3,4.9
-D2,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,4724.87,20348.3,4.9
-D2,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,5525.55,20348.3,4.9
-D2,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,6186.52,20470.4,2.2
-D2,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4724.87,20348.3,4.9
-D2,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,4278.92,20304.2,7.6
-D2,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,5191.7,20028.5,6.459
-D2,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4746.92,19751.5,8.8455
-D2,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4082.73,19427.1,22.9325
-D3,power_usd_per_kwh,low,0.01,USD/kWh,0.01,4397.26,20240.6,4.9
-D3,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4802.08,20240.6,4.9
-D3,power_usd_per_kwh,high,0.06,USD/kWh,0.06,5409.3,20240.6,4.9
-D3,desal.kwh_per_af,low,2000,kWh/AF,0.03,4770.76,19196.9,4.9
-D3,desal.kwh_per_af,base,3000,kWh/AF,0.03,4802.08,20240.6,4.9
-D3,desal.kwh_per_af,high,4000,kWh/AF,0.03,4833.39,21284.3,4.9
-D3,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,4399.92,20240.6,4.9
-D3,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,4802.08,20240.6,4.9
-D3,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,5204.24,20240.6,4.9
-D3,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,4758.49,20240.6,4.9
-D3,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,4802.08,20240.6,4.9
-D3,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,4911.05,20240.6,4.9
-D3,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,4795.45,20202.3,4.9
-D3,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,4802.08,20240.6,4.9
-D3,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,4808.7,20278.9,4.9
-D3,costs.soft_cost_adder,low,0.3,fraction,0.03,4521.31,20240.6,4.9
-D3,costs.soft_cost_adder,base,0.4,fraction,0.03,4802.08,20240.6,4.9
-D3,costs.soft_cost_adder,high,0.5,fraction,0.03,5082.85,20240.6,4.9
-D3,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,4161.75,20240.6,4.9
-D3,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,4802.08,20240.6,4.9
-D3,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,5602.49,20240.6,4.9
-D3,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,6450.91,20390.3,2.2
-D3,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4802.08,20240.6,4.9
-D3,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,4318.78,20195.5,7.6
-D3,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,5332.4,20349.7,6.459
-D3,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4816.51,20049.4,8.8455
-D3,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4141.56,19686.4,22.9325
-D4,power_usd_per_kwh,low,0.01,USD/kWh,0.01,3808.8,16784,4.9
-D4,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4144.48,16784,4.9
-D4,power_usd_per_kwh,high,0.06,USD/kWh,0.06,4648,16784,4.9
-D4,desal.kwh_per_af,low,2000,kWh/AF,0.03,4113.77,15760.5,4.9
-D4,desal.kwh_per_af,base,3000,kWh/AF,0.03,4144.48,16784,4.9
-D4,desal.kwh_per_af,high,4000,kWh/AF,0.03,4175.18,17807.4,4.9
-D4,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,3886.86,16784,4.9
-D4,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,4144.48,16784,4.9
-D4,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,4402.09,16784,4.9
-D4,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,4112.17,16784,4.9
-D4,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,4144.48,16784,4.9
-D4,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,4225.25,16784,4.9
-D4,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,4138.86,16752.7,4.9
-D4,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,4144.48,16784,4.9
-D4,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,4150.09,16815.2,4.9
-D4,costs.soft_cost_adder,low,0.3,fraction,0.03,3902.75,16784,4.9
-D4,costs.soft_cost_adder,base,0.4,fraction,0.03,4144.48,16784,4.9
-D4,costs.soft_cost_adder,high,0.5,fraction,0.03,4386.2,16784,4.9
-D4,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,3516.62,16784,4.9
-D4,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,4144.48,16784,4.9
-D4,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,4929.3,16784,4.9
-D4,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,5190.22,16895.2,2.2
-D4,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4144.48,16784,4.9
-D4,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,3827.17,16770.2,7.6
-D4,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4655.53,17139.6,6.459
-D4,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4275.07,17140.4,8.8455
-D4,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3786.98,17278,22.9325
-D5,power_usd_per_kwh,low,0.01,USD/kWh,0.01,3863.84,16813.1,4.9
-D5,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4200.1,16813.1,4.9
-D5,power_usd_per_kwh,high,0.06,USD/kWh,0.06,4699.59,16813.1,4.9
-D5,desal.kwh_per_af,low,2000,kWh/AF,0.03,4168.24,15751.1,4.9
-D5,desal.kwh_per_af,base,3000,kWh/AF,0.03,4200.1,16813.1,4.9
-D5,desal.kwh_per_af,high,4000,kWh/AF,0.03,4231.97,17875.1,4.9
-D5,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,3902.36,16813.1,4.9
-D5,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,4200.1,16813.1,4.9
-D5,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,4497.85,16813.1,4.9
-D5,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,4181.61,16813.1,4.9
-D5,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,4200.1,16813.1,4.9
-D5,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,4246.34,16813.1,4.9
-D5,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,4166.86,16639.2,4.9
-D5,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,4200.1,16813.1,4.9
-D5,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,4233.35,16987,4.9
-D5,costs.soft_cost_adder,low,0.3,fraction,0.03,3955.15,16813.1,4.9
-D5,costs.soft_cost_adder,base,0.4,fraction,0.03,4200.1,16813.1,4.9
-D5,costs.soft_cost_adder,high,0.5,fraction,0.03,4445.06,16813.1,4.9
-D5,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,3548.55,16813.1,4.9
-D5,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,4200.1,16813.1,4.9
-D5,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,5014.55,16813.1,4.9
-D5,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,5514.96,17495.6,2.2
-D5,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4200.1,16813.1,4.9
-D5,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,3824.49,16650.8,7.6
-D5,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4384.55,16470.8,6.459
-D5,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3997.29,15967.3,8.8455
-D5,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3447.34,15266.5,22.9325
+H1,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4879.11,19343.5,6.459
+H1,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4473.33,19092.2,8.8455
+H1,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3879.64,18810.5,22.9325
+H2,power_usd_per_kwh,low,0.01,USD/kWh,0.01,3688.97,14279.8,4.9
+H2,power_usd_per_kwh,base,0.03,USD/kWh,0.03,3986.71,14279.8,4.9
+H2,power_usd_per_kwh,high,0.06,USD/kWh,0.06,4415.11,14279.8,4.9
+H2,desal.kwh_per_af,low,2000,kWh/AF,0.03,3956.56,13274.6,4.9
+H2,desal.kwh_per_af,base,3000,kWh/AF,0.03,3986.71,14279.8,4.9
+H2,desal.kwh_per_af,high,4000,kWh/AF,0.03,4016.87,15285.1,4.9
+H2,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,3707.93,14279.8,4.9
+H2,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,3986.71,14279.8,4.9
+H2,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,4265.5,14279.8,4.9
+H2,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,3986.71,14279.8,4.9
+H2,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,3986.71,14279.8,4.9
+H2,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,3986.71,14279.8,4.9
+H2,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,3982.75,14258.4,4.9
+H2,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,3986.71,14279.8,4.9
+H2,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,3990.68,14301.3,4.9
+H2,costs.soft_cost_adder,low,0.3,fraction,0.03,3750.5,14279.8,4.9
+H2,costs.soft_cost_adder,base,0.4,fraction,0.03,3986.71,14279.8,4.9
+H2,costs.soft_cost_adder,high,0.5,fraction,0.03,4222.93,14279.8,4.9
+H2,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,3369.99,14279.8,4.9
+H2,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,3986.71,14279.8,4.9
+H2,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,4757.62,14279.8,4.9
+H2,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,5062.73,14188.2,2.2
+H2,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,3986.71,14279.8,4.9
+H2,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,3675.55,14186.9,7.6
+H2,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4480.01,15317.4,6.459
+H2,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4153.97,15874.8,8.8455
+H2,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3713.69,16937.7,22.9325
+B1,power_usd_per_kwh,low,0.01,USD/kWh,0.01,4036.49,16322.5,4.9
+B1,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4368.94,16322.5,4.9
+B1,power_usd_per_kwh,high,0.06,USD/kWh,0.06,4846.19,16322.5,4.9
+B1,desal.kwh_per_af,low,2000,kWh/AF,0.03,4335.13,15195.4,4.9
+B1,desal.kwh_per_af,base,3000,kWh/AF,0.03,4368.94,16322.5,4.9
+B1,desal.kwh_per_af,high,4000,kWh/AF,0.03,4402.75,17449.6,4.9
+B1,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,4043.74,16322.5,4.9
+B1,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,4368.94,16322.5,4.9
+B1,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,4694.14,16322.5,4.9
+B1,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,4323.62,16322.5,4.9
+B1,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,4368.94,16322.5,4.9
+B1,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,4482.24,16322.5,4.9
+B1,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,4292.65,15968,4.9
+B1,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,4368.94,16322.5,4.9
+B1,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,4445.24,16677,4.9
+B1,costs.soft_cost_adder,low,0.3,fraction,0.03,4112.16,16322.5,4.9
+B1,costs.soft_cost_adder,base,0.4,fraction,0.03,4368.94,16322.5,4.9
+B1,costs.soft_cost_adder,high,0.5,fraction,0.03,4625.72,16322.5,4.9
+B1,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,3677.46,16322.5,4.9
+B1,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,4368.94,16322.5,4.9
+B1,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,5233.29,16322.5,4.9
+B1,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,5955.69,17879.3,2.2
+B1,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4368.94,16322.5,4.9
+B1,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,3864.25,15722.2,7.6
+B1,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,5009.04,15717.7,6.459
+B1,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4598.38,16342.4,8.8455
+B1,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3974.6,17517.1,22.9325
+B2,power_usd_per_kwh,low,0.01,USD/kWh,0.01,3134.05,10513.1,4.9
+B2,power_usd_per_kwh,base,0.03,USD/kWh,0.03,3354.94,10513.1,4.9
+B2,power_usd_per_kwh,high,0.06,USD/kWh,0.06,3653.06,10513.1,4.9
+B2,desal.kwh_per_af,low,2000,kWh/AF,0.03,3324.94,9513.05,4.9
+B2,desal.kwh_per_af,base,3000,kWh/AF,0.03,3354.94,10513.1,4.9
+B2,desal.kwh_per_af,high,4000,kWh/AF,0.03,3384.94,11513.1,4.9
+B2,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,3106.11,10513.1,4.9
+B2,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,3354.94,10513.1,4.9
+B2,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,3603.78,10513.1,4.9
+B2,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,3352.17,10513.1,4.9
+B2,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,3354.94,10513.1,4.9
+B2,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,3361.88,10513.1,4.9
+B2,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,3354.94,10513.1,4.9
+B2,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,3354.94,10513.1,4.9
+B2,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,3354.94,10513.1,4.9
+B2,costs.soft_cost_adder,low,0.3,fraction,0.03,3155.69,10513.1,4.9
+B2,costs.soft_cost_adder,base,0.4,fraction,0.03,3354.94,10513.1,4.9
+B2,costs.soft_cost_adder,high,0.5,fraction,0.03,3554.2,10513.1,4.9
+B2,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,2741.44,10513.1,4.9
+B2,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,3354.94,10513.1,4.9
+B2,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,4121.82,10513.1,4.9
+B2,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,4255.1,10195.5,2.2
+B2,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,3354.94,10513.1,4.9
+B2,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,3082.37,10455.4,7.6
+B2,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3592.94,11103.8,6.459
+B2,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3389.51,11620.7,8.8455
+B2,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3076.02,12616.3,22.9325
+D1,power_usd_per_kwh,low,0.01,USD/kWh,0.01,4058.28,18833,4.9
+D1,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4438.76,18833,4.9
+D1,power_usd_per_kwh,high,0.06,USD/kWh,0.06,4997.15,18833,4.9
+D1,desal.kwh_per_af,low,2000,kWh/AF,0.03,4407.8,17801,4.9
+D1,desal.kwh_per_af,base,3000,kWh/AF,0.03,4438.76,18833,4.9
+D1,desal.kwh_per_af,high,4000,kWh/AF,0.03,4469.72,19864.9,4.9
+D1,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,4126.97,18833,4.9
+D1,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,4438.76,18833,4.9
+D1,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,4750.55,18833,4.9
+D1,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,4401.77,18833,4.9
+D1,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,4438.76,18833,4.9
+D1,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,4531.23,18833,4.9
+D1,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,4434.72,18809.5,4.9
+D1,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,4438.76,18833,4.9
+D1,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,4442.8,18856.4,4.9
+D1,costs.soft_cost_adder,low,0.3,fraction,0.03,4180.7,18833,4.9
+D1,costs.soft_cost_adder,base,0.4,fraction,0.03,4438.76,18833,4.9
+D1,costs.soft_cost_adder,high,0.5,fraction,0.03,4696.81,18833,4.9
+D1,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,3805.65,18833,4.9
+D1,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,4438.76,18833,4.9
+D1,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,5230.15,18833,4.9
+D1,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,5637.34,19042.9,2.2
+D1,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4438.76,18833,4.9
+D1,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,4069.57,18901.7,7.6
+D1,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4903.02,19033.9,6.459
+D1,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4511.49,18858.6,8.8455
+D1,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3951.43,18703.2,22.9325
+D2,power_usd_per_kwh,low,0.01,USD/kWh,0.01,4244.75,20296.9,4.9
+D2,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4650.69,20296.9,4.9
+D2,power_usd_per_kwh,high,0.06,USD/kWh,0.06,5252.12,20296.9,4.9
+D2,desal.kwh_per_af,low,2000,kWh/AF,0.03,4619.37,19252.8,4.9
+D2,desal.kwh_per_af,base,3000,kWh/AF,0.03,4650.69,20296.9,4.9
+D2,desal.kwh_per_af,high,4000,kWh/AF,0.03,4682.02,21341,4.9
+D2,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,4267.78,20296.9,4.9
+D2,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,4650.69,20296.9,4.9
+D2,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,5033.6,20296.9,4.9
+D2,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,4647.74,20296.9,4.9
+D2,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,4650.69,20296.9,4.9
+D2,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,4658.08,20296.9,4.9
+D2,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,4643.73,20256.1,4.9
+D2,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,4650.69,20296.9,4.9
+D2,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,4657.66,20337.8,4.9
+D2,costs.soft_cost_adder,low,0.3,fraction,0.03,4380.88,20296.9,4.9
+D2,costs.soft_cost_adder,base,0.4,fraction,0.03,4650.69,20296.9,4.9
+D2,costs.soft_cost_adder,high,0.5,fraction,0.03,4920.51,20296.9,4.9
+D2,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,4010.14,20296.9,4.9
+D2,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,4650.69,20296.9,4.9
+D2,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,5451.38,20296.9,4.9
+D2,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,6117.4,20418.6,2.2
+D2,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4650.69,20296.9,4.9
+D2,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,4225.65,20253,7.6
+D2,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,5141.09,20448.4,6.459
+D2,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4675.63,20168.8,8.8455
+D2,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3987.73,19840.2,22.9325
+D3,power_usd_per_kwh,low,0.01,USD/kWh,0.01,4323.44,20395.8,4.9
+D3,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4731.36,20395.8,4.9
+D3,power_usd_per_kwh,high,0.06,USD/kWh,0.06,5338.34,20395.8,4.9
+D3,desal.kwh_per_af,low,2000,kWh/AF,0.03,4700.05,19352,4.9
+D3,desal.kwh_per_af,base,3000,kWh/AF,0.03,4731.36,20395.8,4.9
+D3,desal.kwh_per_af,high,4000,kWh/AF,0.03,4762.67,21439.5,4.9
+D3,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,4327.13,20395.8,4.9
+D3,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,4731.36,20395.8,4.9
+D3,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,5135.59,20395.8,4.9
+D3,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,4727.55,20395.8,4.9
+D3,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,4731.36,20395.8,4.9
+D3,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,4740.89,20395.8,4.9
+D3,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,4724.73,20357.4,4.9
+D3,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,4731.36,20395.8,4.9
+D3,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,4737.99,20434.1,4.9
+D3,costs.soft_cost_adder,low,0.3,fraction,0.03,4455.97,20395.8,4.9
+D3,costs.soft_cost_adder,base,0.4,fraction,0.03,4731.36,20395.8,4.9
+D3,costs.soft_cost_adder,high,0.5,fraction,0.03,5006.75,20395.8,4.9
+D3,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,4091.03,20395.8,4.9
+D3,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,4731.36,20395.8,4.9
+D3,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,5531.77,20395.8,4.9
+D3,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,6288.89,20562.4,2.2
+D3,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4731.36,20395.8,4.9
+D3,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,4280.46,20345.8,7.6
+D3,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,5208.88,20544.7,6.459
+D3,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4731.32,20276,8.8455
+D3,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4027.29,19965.3,22.9325
+D4,power_usd_per_kwh,low,0.01,USD/kWh,0.01,3731.01,16693,4.9
+D4,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4064.87,16693,4.9
+D4,power_usd_per_kwh,high,0.06,USD/kWh,0.06,4537.23,16693,4.9
+D4,desal.kwh_per_af,low,2000,kWh/AF,0.03,4034.17,15669.6,4.9
+D4,desal.kwh_per_af,base,3000,kWh/AF,0.03,4064.87,16693,4.9
+D4,desal.kwh_per_af,high,4000,kWh/AF,0.03,4095.58,17716.4,4.9
+D4,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,3803.78,16693,4.9
+D4,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,4064.87,16693,4.9
+D4,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,4325.97,16693,4.9
+D4,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,4062.17,16693,4.9
+D4,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,4064.87,16693,4.9
+D4,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,4071.63,16693,4.9
+D4,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,4059.29,16661.9,4.9
+D4,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,4064.87,16693,4.9
+D4,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,4070.46,16724.1,4.9
+D4,costs.soft_cost_adder,low,0.3,fraction,0.03,3828.64,16693,4.9
+D4,costs.soft_cost_adder,base,0.4,fraction,0.03,4064.87,16693,4.9
+D4,costs.soft_cost_adder,high,0.5,fraction,0.03,4301.11,16693,4.9
+D4,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,3437.01,16693,4.9
+D4,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,4064.87,16693,4.9
+D4,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,4849.7,16693,4.9
+D4,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,5099.42,16803.6,2.2
+D4,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4064.87,16693,4.9
+D4,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,3770.18,16679.3,7.6
+D4,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4538.46,17183.5,6.459
+D4,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4191.79,17285.3,8.8455
+D4,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3669.79,17590.7,22.9325
+D5,power_usd_per_kwh,low,0.01,USD/kWh,0.01,3833.8,16868.7,4.9
+D5,power_usd_per_kwh,base,0.03,USD/kWh,0.03,4171.18,16868.7,4.9
+D5,power_usd_per_kwh,high,0.06,USD/kWh,0.06,4653.88,16868.7,4.9
+D5,desal.kwh_per_af,low,2000,kWh/AF,0.03,4139.32,15806.7,4.9
+D5,desal.kwh_per_af,base,3000,kWh/AF,0.03,4171.18,16868.7,4.9
+D5,desal.kwh_per_af,high,4000,kWh/AF,0.03,4203.04,17930.7,4.9
+D5,costs.pipe_usd_per_in_lf,low,10,USD/(in*LF),0.03,3876.7,16868.7,4.9
+D5,costs.pipe_usd_per_in_lf,base,15,USD/(in*LF),0.03,4171.18,16868.7,4.9
+D5,costs.pipe_usd_per_in_lf,high,20,USD/(in*LF),0.03,4465.66,16868.7,4.9
+D5,hydraulics.tunnel.cost_per_mi_usd_mid,low,1.5e+08,USD/mi per bore,0.03,4168.4,16868.7,4.9
+D5,hydraulics.tunnel.cost_per_mi_usd_mid,base,2.5e+08,USD/mi per bore,0.03,4171.18,16868.7,4.9
+D5,hydraulics.tunnel.cost_per_mi_usd_mid,high,5e+08,USD/mi per bore,0.03,4178.11,16868.7,4.9
+D5,lakes.net_evap_ft_per_yr,low,3,ft/yr (reference; hub evap scaled by ratio),0.03,4137.85,16695.1,4.9
+D5,lakes.net_evap_ft_per_yr,base,4,ft/yr (reference; hub evap scaled by ratio),0.03,4171.18,16868.7,4.9
+D5,lakes.net_evap_ft_per_yr,high,5,ft/yr (reference; hub evap scaled by ratio),0.03,4204.5,17042.3,4.9
+D5,costs.soft_cost_adder,low,0.3,fraction,0.03,3928.41,16868.7,4.9
+D5,costs.soft_cost_adder,base,0.4,fraction,0.03,4171.18,16868.7,4.9
+D5,costs.soft_cost_adder,high,0.5,fraction,0.03,4413.94,16868.7,4.9
+D5,desal.capex_usd_per_af_yr,low,12000,USD per AF/yr,0.03,3519.62,16868.7,4.9
+D5,desal.capex_usd_per_af_yr,base,20000,USD per AF/yr,0.03,4171.18,16868.7,4.9
+D5,desal.capex_usd_per_af_yr,high,30000,USD per AF/yr,0.03,4985.63,16868.7,4.9
+D5,demand_hub_served,low,2.2,MAF/yr (D low/central/high per destination),0.03,5427.07,17555.5,2.2
+D5,demand_hub_served,base,4.9,MAF/yr (D low/central/high per destination),0.03,4171.18,16868.7,4.9
+D5,demand_hub_served,high,7.6,MAF/yr (D low/central/high per destination),0.03,3813.61,16711.1,7.6
+D5,plus_lake_area_sqmi,500sqmi,500,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,4361.91,16487.2,6.459
+D5,plus_lake_area_sqmi,base,1000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3983.31,15976.5,8.8455
+D5,plus_lake_area_sqmi,2000sqmi,2000,"sq mi (Carson standalone areas only; +lake variant; flow = steady + fill/fill_years; delivery at the DEM water surface for that area, geometry held)",0.03,3447.75,15263.5,22.9325
