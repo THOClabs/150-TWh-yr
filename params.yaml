@@ -96,6 +96,8 @@ scoring:
     seismic: 0.07
 
 regions:
-  search_bbox_lonlat: [-120.5, 31.0, -103.0, 42.5]   # UT, NV, AZ, NM, CO, CA interior
+  search_bbox_lonlat: [-121.0, 24.5, -103.0, 42.5]   # interior West + Gulf of California / Baja / SoCal coasts for source routing
+  hub_search_bbox_lonlat: [-120.5, 33.0, -103.0, 42.5]  # hub discovery limited to US interior
+  routing_dem_res_m: 270    # regional least-cost routing grid
   regional_dem_res_m: 90
   site_dem_res_m: 30
