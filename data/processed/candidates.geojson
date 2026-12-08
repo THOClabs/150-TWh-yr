@@ -1,0 +1,368 @@
+{
+ "type": "FeatureCollection",
+ "name": "candidates",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -111.0277,
+     40.1352
+    ]
+   },
+   "properties": {
+    "id": "H1",
+    "name": "Strawberry Reservoir (Soldier Creek Dam), UT",
+    "kind": "named",
+    "lon": -111.0277,
+    "lat": 40.1352,
+    "spill_elev_ft": 7357.9,
+    "dam_height_ft": 244.5,
+    "crest_elev_ft": 7602.4,
+    "storage_maf": 1.107,
+    "area_acres": 0.0,
+    "storage_gwh": 4419.9,
+    "basins_reached": "GREAT_SALT_LAKE;LAKE_MEAD;LAKE_POWELL;UTAH_LAKE",
+    "tunnel_km_est": 0.09,
+    "notes": "existing pool 7,602.4 ft, 1,106,500 AF (USBR); dam located from DEM at reservoir outflow (task coord 40.18N,-111.13W is mid-reservoir). Raises in H1_curve.csv. Strawberry & Syar tunnels already cross to Great Basin (Diamond Fork).",
+    "water_level_ft": 7602.4,
+    "mol_ft": 7525.0,
+    "storage_gwh_powell": 4419.9,
+    "storage_gwh_gsl": 3853.6,
+    "storage_gwh_net": 3756.9,
+    "dam_fill_myd3": 0.0,
+    "dike_fill_myd3": 0.0,
+    "n_dikes": 3,
+    "huc2": "14",
+    "huc4": "1406",
+    "side": "colorado",
+    "divide_outlet_ft": null,
+    "qfaults_within_buffer": 2,
+    "gravity": "{\"LAKE_POWELL\": \"river\", \"LAKE_MEAD\": \"river\", \"GREAT_SALT_LAKE\": \"river\", \"UTAH_LAKE\": \"river\", \"SEVIER_LAKE\": \"pipeline\", \"CARSON_SINK\": \"pipeline\", \"HUMBOLDT_SINK\": \"pipeline\"}",
+    "tunnel_exit_lon": -111.43646986053969,
+    "tunnel_exit_lat": 40.357266033139595,
+    "dem": "dem_region_90m.tif (3DEP, 90 m)",
+    "prescore": 0.8346564691659851
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -112.44951412153709,
+     37.599096683111334
+    ]
+   },
+   "properties": {
+    "id": "H2",
+    "name": "Virgin/Kanab\u2013Sevier divide near Long Valley Junction, UT",
+    "kind": "named",
+    "lon": -112.44951,
+    "lat": 37.5991,
+    "spill_elev_ft": 7105.3,
+    "dam_height_ft": 300.0,
+    "crest_elev_ft": 7405.3,
+    "storage_maf": 2.587,
+    "area_acres": 16167.0,
+    "storage_gwh": 8488.1,
+    "basins_reached": "LAKE_MEAD;SEVIER_LAKE",
+    "tunnel_km_est": 6.92,
+    "notes": "best of 1 sites within 20 km of LVJ; LVJ DEM 7328 ft; design H = best pre-score among [50.0, 100.0, 150.0, 200.0, 250.0, 300.0] ft with >= 1.0 MAF; 0 saddle dike(s) max 0 ft; basin 1603 Escalante Desert-Sevier Lake",
+    "water_level_ft": 7405.3,
+    "mol_ft": 7213.0,
+    "storage_gwh_powell": 9812.2,
+    "storage_gwh_gsl": 8488.1,
+    "storage_gwh_net": 7214.9,
+    "dam_fill_myd3": 84.02,
+    "dike_fill_myd3": 0.0,
+    "n_dikes": 0,
+    "huc2": "16",
+    "huc4": "1603",
+    "side": "greatbasin",
+    "divide_outlet_ft": null,
+    "qfaults_within_buffer": 1,
+    "gravity": "{\"LAKE_POWELL\": \"pipeline\", \"LAKE_MEAD\": \"river\", \"GREAT_SALT_LAKE\": \"pipeline\", \"UTAH_LAKE\": \"pipeline\", \"SEVIER_LAKE\": \"river\", \"CARSON_SINK\": \"pipeline\", \"HUMBOLDT_SINK\": \"pipeline\"}",
+    "tunnel_exit_lon": -112.51703090446618,
+    "tunnel_exit_lat": 37.46267099732734,
+    "dem": "dem_region_90m.tif (3DEP, 90 m)",
+    "prescore": 0.572
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -111.4844,
+     36.9375
+    ]
+   },
+   "properties": {
+    "id": "B1",
+    "name": "Lake Powell (Glen Canyon Dam) baseline",
+    "kind": "baseline",
+    "lon": -111.4844,
+    "lat": 36.9375,
+    "spill_elev_ft": 2990.0,
+    "dam_height_ft": 710,
+    "crest_elev_ft": 3700.0,
+    "storage_maf": 25.16,
+    "area_acres": 161390.0,
+    "storage_gwh": 63869.4,
+    "basins_reached": "LAKE_MEAD",
+    "tunnel_km_est": null,
+    "notes": "existing; storage USGS SIR 2022-5017; MOL = min power pool 3,490 ft; storage_gwh uses head to Lake Mead 1,220 ft; Great Basin targets unreachable by gravity (all above).",
+    "water_level_ft": 3700.0,
+    "mol_ft": 3490.0,
+    "storage_gwh_powell": 0.0,
+    "storage_gwh_gsl": 0.0,
+    "storage_gwh_net": 54289.0,
+    "dam_fill_myd3": NaN,
+    "dike_fill_myd3": 0.0,
+    "n_dikes": 0,
+    "huc2": "14",
+    "huc4": "1407",
+    "side": "colorado",
+    "divide_outlet_ft": null,
+    "qfaults_within_buffer": 0,
+    "gravity": "{\"LAKE_POWELL\": \"none\", \"LAKE_MEAD\": \"river\", \"GREAT_SALT_LAKE\": \"none\", \"UTAH_LAKE\": \"none\", \"SEVIER_LAKE\": \"none\", \"CARSON_SINK\": \"none\", \"HUMBOLDT_SINK\": \"none\"}",
+    "tunnel_exit_lon": null,
+    "tunnel_exit_lat": null,
+    "dem": "dem_region_90m.tif (3DEP, 90 m)"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -111.11966872459195,
+     39.786519460212155
+    ]
+   },
+   "properties": {
+    "id": "D1",
+    "name": "Discovered site near S262 (Lower Green)",
+    "kind": "discovered",
+    "lon": -111.11967,
+    "lat": 39.78652,
+    "spill_elev_ft": 7610.2,
+    "dam_height_ft": 300.0,
+    "crest_elev_ft": 7910.2,
+    "storage_maf": 1.922,
+    "area_acres": 11675.0,
+    "storage_gwh": 8282.2,
+    "basins_reached": "GREAT_SALT_LAKE;LAKE_MEAD;LAKE_POWELL;UTAH_LAKE",
+    "tunnel_km_est": 2.63,
+    "notes": "EXISTING LAKE SURFACE IN POOL (1989 ac flat; DEM has no bathymetry, volume below it excluded); discovered near divide saddle S262; design H = best pre-score dam height with >= 1.0 MAF; 0 saddle dike(s) max 0 ft; basin 1406 Lower Green",
+    "water_level_ft": 7910.2,
+    "mol_ft": 7711.3,
+    "storage_gwh_powell": 8282.2,
+    "storage_gwh_gsl": 7298.7,
+    "storage_gwh_net": 7039.9,
+    "dam_fill_myd3": 7.56,
+    "dike_fill_myd3": 0.0,
+    "n_dikes": 0,
+    "huc2": "14",
+    "huc4": "1406",
+    "side": "colorado",
+    "divide_outlet_ft": null,
+    "qfaults_within_buffer": 4,
+    "gravity": "{\"LAKE_POWELL\": \"river\", \"LAKE_MEAD\": \"river\", \"GREAT_SALT_LAKE\": \"river\", \"UTAH_LAKE\": \"river\", \"SEVIER_LAKE\": \"pipeline\", \"CARSON_SINK\": \"pipeline\", \"HUMBOLDT_SINK\": \"pipeline\"}",
+    "tunnel_exit_lon": -111.17351471137103,
+    "tunnel_exit_lat": 39.83772295062413,
+    "dem": "dem_region_90m.tif (3DEP, 90 m)",
+    "prescore": 0.759,
+    "saddle": "S262"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -110.6707433137624,
+     41.933952904974824
+    ]
+   },
+   "properties": {
+    "id": "D2",
+    "name": "Discovered site near S301 (Great Divide-Upper Green)",
+    "kind": "discovered",
+    "lon": -110.67074,
+    "lat": 41.93395,
+    "spill_elev_ft": 7291.1,
+    "dam_height_ft": 300.0,
+    "crest_elev_ft": 7591.1,
+    "storage_maf": 6.453,
+    "area_acres": 39763.0,
+    "storage_gwh": 25703.8,
+    "basins_reached": "GREAT_SALT_LAKE;LAKE_MEAD;LAKE_POWELL",
+    "tunnel_km_est": 2.32,
+    "notes": "EXISTING LAKE SURFACE IN POOL (1303 ac flat; DEM has no bathymetry, volume below it excluded); discovered near divide saddle S301; design H = best pre-score dam height with >= 1.0 MAF; 0 saddle dike(s) max 0 ft; basin 1404 Great Divide-Upper Green",
+    "water_level_ft": 7591.1,
+    "mol_ft": 7397.7,
+    "storage_gwh_powell": 25703.8,
+    "storage_gwh_gsl": 22400.9,
+    "storage_gwh_net": 21848.2,
+    "dam_fill_myd3": 115.83,
+    "dike_fill_myd3": 0.0,
+    "n_dikes": 0,
+    "huc2": "14",
+    "huc4": "1404",
+    "side": "colorado",
+    "divide_outlet_ft": null,
+    "qfaults_within_buffer": 0,
+    "gravity": "{\"LAKE_POWELL\": \"river\", \"LAKE_MEAD\": \"river\", \"GREAT_SALT_LAKE\": \"river\", \"UTAH_LAKE\": \"pipeline\", \"SEVIER_LAKE\": \"pipeline\", \"CARSON_SINK\": \"pipeline\", \"HUMBOLDT_SINK\": \"pipeline\"}",
+    "tunnel_exit_lon": -110.74343098697426,
+    "tunnel_exit_lat": 41.92723432444189,
+    "dem": "dem_region_90m.tif (3DEP, 90 m)",
+    "prescore": 0.741,
+    "saddle": "S301"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -110.57095849384982,
+     41.76952295955834
+    ]
+   },
+   "properties": {
+    "id": "D3",
+    "name": "Discovered site near S298 (Great Divide-Upper Green)",
+    "kind": "discovered",
+    "lon": -110.57096,
+    "lat": 41.76952,
+    "spill_elev_ft": 6906.6,
+    "dam_height_ft": 300.0,
+    "crest_elev_ft": 7206.6,
+    "storage_maf": 2.643,
+    "area_acres": 23292.0,
+    "storage_gwh": 9416.8,
+    "basins_reached": "GREAT_SALT_LAKE;LAKE_MEAD;LAKE_POWELL",
+    "tunnel_km_est": 0.0,
+    "notes": "discovered near divide saddle S298; design H = best pre-score dam height with >= 1.0 MAF; 2 saddle dike(s) max 74 ft; basin 1404 Great Divide-Upper Green",
+    "water_level_ft": 7181.2,
+    "mol_ft": 7046.8,
+    "storage_gwh_powell": 9416.8,
+    "storage_gwh_gsl": 8064.3,
+    "storage_gwh_net": 8004.3,
+    "dam_fill_myd3": 115.51,
+    "dike_fill_myd3": 26.33,
+    "n_dikes": 2,
+    "huc2": "14",
+    "huc4": "1404",
+    "side": "colorado",
+    "divide_outlet_ft": null,
+    "qfaults_within_buffer": 0,
+    "gravity": "{\"LAKE_POWELL\": \"river\", \"LAKE_MEAD\": \"river\", \"GREAT_SALT_LAKE\": \"river\", \"UTAH_LAKE\": \"pipeline\", \"SEVIER_LAKE\": \"pipeline\", \"CARSON_SINK\": \"pipeline\", \"HUMBOLDT_SINK\": \"pipeline\"}",
+    "tunnel_exit_lon": -110.60185529606646,
+    "tunnel_exit_lat": 41.811578493300175,
+    "dem": "dem_region_90m.tif (3DEP, 90 m)",
+    "prescore": 0.699,
+    "saddle": "S298"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -110.84080905651835,
+     40.50073602606321
+    ]
+   },
+   "properties": {
+    "id": "D4",
+    "name": "Discovered site near S283 (Lower Green)",
+    "kind": "discovered",
+    "lon": -110.84081,
+    "lat": 40.50074,
+    "spill_elev_ft": 7634.9,
+    "dam_height_ft": 250.0,
+    "crest_elev_ft": 7884.9,
+    "storage_maf": 1.075,
+    "area_acres": 3417.0,
+    "storage_gwh": 4604.0,
+    "basins_reached": "GREAT_SALT_LAKE;LAKE_MEAD;LAKE_POWELL;UTAH_LAKE",
+    "tunnel_km_est": 17.15,
+    "notes": "discovered near divide saddle S283; design H = best pre-score dam height with >= 1.0 MAF; 0 saddle dike(s) max 0 ft; basin 1406 Lower Green",
+    "water_level_ft": 7884.9,
+    "mol_ft": 7536.2,
+    "storage_gwh_powell": 4604.0,
+    "storage_gwh_gsl": 4053.9,
+    "storage_gwh_net": 3913.4,
+    "dam_fill_myd3": 98.84,
+    "dike_fill_myd3": 0.0,
+    "n_dikes": 0,
+    "huc2": "14",
+    "huc4": "1406",
+    "side": "colorado",
+    "divide_outlet_ft": null,
+    "qfaults_within_buffer": 0,
+    "gravity": "{\"LAKE_POWELL\": \"river\", \"LAKE_MEAD\": \"river\", \"GREAT_SALT_LAKE\": \"river\", \"UTAH_LAKE\": \"river\", \"SEVIER_LAKE\": \"pipeline\", \"CARSON_SINK\": \"pipeline\", \"HUMBOLDT_SINK\": \"pipeline\"}",
+    "tunnel_exit_lon": -111.0941698332759,
+    "tunnel_exit_lat": 40.54459226439727,
+    "dem": "dem_region_90m.tif (3DEP, 90 m)",
+    "prescore": 0.693,
+    "saddle": "S283"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -112.03960451910118,
+     37.78788493131796
+    ]
+   },
+   "properties": {
+    "id": "D5",
+    "name": "Discovered site near S238 (Escalante Desert-Sevier Lake)",
+    "kind": "discovered",
+    "lon": -112.0396,
+    "lat": 37.78788,
+    "spill_elev_ft": 7470.0,
+    "dam_height_ft": 150.0,
+    "crest_elev_ft": 7620.0,
+    "storage_maf": 1.207,
+    "area_acres": 15614.0,
+    "storage_gwh": 4225.1,
+    "basins_reached": "LAKE_MEAD;LAKE_POWELL;SEVIER_LAKE",
+    "tunnel_km_est": 2.35,
+    "notes": "discovered near divide saddle S238; design H = best pre-score dam height with >= 1.0 MAF; 0 saddle dike(s) max 0 ft; basin 1603 Escalante Desert-Sevier Lake",
+    "water_level_ft": 7620.0,
+    "mol_ft": 7525.2,
+    "storage_gwh_powell": 4842.8,
+    "storage_gwh_gsl": 4225.1,
+    "storage_gwh_net": 3591.3,
+    "dam_fill_myd3": 45.32,
+    "dike_fill_myd3": 0.0,
+    "n_dikes": 0,
+    "huc2": "16",
+    "huc4": "1603",
+    "side": "greatbasin",
+    "divide_outlet_ft": null,
+    "qfaults_within_buffer": 1,
+    "gravity": "{\"LAKE_POWELL\": \"river\", \"LAKE_MEAD\": \"river\", \"GREAT_SALT_LAKE\": \"pipeline\", \"UTAH_LAKE\": \"pipeline\", \"SEVIER_LAKE\": \"river\", \"CARSON_SINK\": \"pipeline\", \"HUMBOLDT_SINK\": \"pipeline\"}",
+    "tunnel_exit_lon": -112.05239287232331,
+    "tunnel_exit_lat": 37.73160939404983,
+    "dem": "dem_region_90m.tif (3DEP, 90 m)",
+    "prescore": 0.69,
+    "saddle": "S238"
+   }
+  }
+ ]
+}

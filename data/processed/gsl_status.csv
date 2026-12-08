@@ -1,0 +1,8 @@
+item,value,units,date,source
+gsl_south_arm_elev_ft_ngvd29,4190.5,ft NGVD29,2026-12-06,"USGS 10010000 daily mean (param 62614), api.waterdata.usgs.gov, provisional"
+gsl_south_arm_elev_ft_navd88,4193.98,ft NAVD88,2026-12-06,above + 3.48 ft (USGS EAV table datum offset)
+gsl_north_arm_elev_ft_ngvd29,4190.1,ft NGVD29,2026-12-06,"USGS 10010100 daily mean (param 62614), api.waterdata.usgs.gov, provisional"
+gsl_north_arm_elev_ft_navd88,4193.58,ft NAVD88,2026-12-06,above + 3.48 ft (USGS EAV table datum offset)
+gsl_south_arm_salinity_g_l,140.0,g/L,2025-2026,~12.5 wt% (Univ. of Utah / Utah DNR GSL Salinity Advisory reports 2025-26) x brine density ~1.10 kg/L -> ~140 g/L; APPROX
+gsl_north_arm_salinity_g_l,330.0,g/L,2025-2026,"north arm at/near halite saturation ~26-27 wt%, ~330 g/L (UGS; Univ. of Utah); APPROX"
+seawater_salinity_g_l,35.0,g/L,,params.yaml lakes.seawater_tds_mg_l

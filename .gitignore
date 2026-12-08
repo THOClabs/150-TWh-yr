@@ -11,3 +11,4 @@ data/raw/**/*.prj
 data/raw/cache/
 data/processed/**/*.tif
 !data/raw/.gitkeep
+data/raw/qfaults/*.geojson

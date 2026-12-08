@@ -1,0 +1,53 @@
+geometry,area_sqmi,avg_depth_ft,net_evap_ft_yr,volume_maf,inflow_maf_yr,case,inflow_tds_mg_l,yrs_to_double,yrs_to_70g_l,yrs_to_halite_260g_l,yrs_to_halite_300g_l,salt_t_per_yr,fill_yrs_at_2x_steady,tds_at_full_mg_l,yrs_to_70g_l_from_fill_start,source,yrs_to_rise_10pct,yrs_to_rise_25pct,gsl_c0_mg_l
+brief_generic,500.0,50.0,4.0,16.0,1.28,desal_300,300.0,12.5,2904.2,10821.0,12488.0,473657.0,9.7,457.0,2907.5,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,500.0,50.0,4.0,16.0,1.28,raw_seawater,35000.0,12.5,12.5,80.0,95.0,55259986.0,9.7,54011.0,15.4,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,500.0,50.0,4.0,16.0,1.28,blend_10pct_sw,3770.0,12.5,219.6,850.0,982.0,5952290.0,9.6,5809.0,222.5,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,500.0,50.0,4.0,16.0,1.28,blend_25pct_sw,8975.0,12.5,85.0,350.0,405.0,14170239.0,9.7,13850.0,87.9,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,500.0,50.0,4.0,16.0,1.28,blend_50pct_sw,17650.0,12.5,37.1,172.0,200.0,27866822.0,9.7,27237.0,40.0,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,1000.0,50.0,4.0,32.0,2.56,desal_300,300.0,12.5,2904.2,10821.0,12488.0,947314.0,9.7,457.0,2907.5,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,1000.0,50.0,4.0,32.0,2.56,raw_seawater,35000.0,12.5,12.5,80.0,95.0,110519973.0,9.7,54011.0,15.4,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,1000.0,50.0,4.0,32.0,2.56,blend_10pct_sw,3770.0,12.5,219.6,850.0,982.0,11904580.0,9.6,5809.0,222.5,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,1000.0,50.0,4.0,32.0,2.56,blend_25pct_sw,8975.0,12.5,85.0,350.0,405.0,28340479.0,9.7,13850.0,87.9,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,1000.0,50.0,4.0,32.0,2.56,blend_50pct_sw,17650.0,12.5,37.1,172.0,200.0,55733643.0,9.7,27237.0,40.0,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,2000.0,50.0,4.0,64.0,5.12,desal_300,300.0,12.5,2904.2,10821.0,12488.0,1894628.0,9.7,457.0,2907.5,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,2000.0,50.0,4.0,64.0,5.12,raw_seawater,35000.0,12.5,12.5,80.0,95.0,221039945.0,9.7,54011.0,15.4,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,2000.0,50.0,4.0,64.0,5.12,blend_10pct_sw,3770.0,12.5,219.6,850.0,982.0,23809160.0,9.6,5809.0,222.5,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,2000.0,50.0,4.0,64.0,5.12,blend_25pct_sw,8975.0,12.5,85.0,350.0,405.0,56680957.0,9.7,13850.0,87.9,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,2000.0,50.0,4.0,64.0,5.12,blend_50pct_sw,17650.0,12.5,37.1,172.0,200.0,111467287.0,9.7,27237.0,40.0,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,5000.0,50.0,4.0,160.0,12.8,desal_300,300.0,12.5,2904.2,10821.0,12488.0,4736570.0,9.7,457.0,2907.5,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,5000.0,50.0,4.0,160.0,12.8,raw_seawater,35000.0,12.5,12.5,80.0,95.0,552599863.0,9.7,54011.0,15.4,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,5000.0,50.0,4.0,160.0,12.8,blend_10pct_sw,3770.0,12.5,219.6,850.0,982.0,59522900.0,9.6,5809.0,222.5,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,5000.0,50.0,4.0,160.0,12.8,blend_25pct_sw,8975.0,12.5,85.0,350.0,405.0,141702393.0,9.7,13850.0,87.9,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+brief_generic,5000.0,50.0,4.0,160.0,12.8,blend_50pct_sw,17650.0,12.5,37.1,172.0,200.0,278668217.0,9.7,27237.0,40.0,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,500.0,14.2,4.16,4.54,1.331,desal_300,300.0,3.4,793.1,2955.0,3410.0,492603.0,2.7,460.0,794.1,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,500.0,14.2,4.16,4.54,1.331,raw_seawater,35000.0,3.4,3.4,22.0,26.0,57470386.0,2.7,54024.0,4.2,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,500.0,14.2,4.16,4.54,1.331,blend_10pct_sw,3770.0,3.4,60.0,232.0,268.0,6190382.0,2.7,5819.0,60.8,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,500.0,14.2,4.16,4.54,1.331,blend_25pct_sw,8975.0,3.4,23.2,95.0,111.0,14737049.0,2.7,13853.0,24.1,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,500.0,14.2,4.16,4.54,1.331,blend_50pct_sw,17650.0,3.4,10.1,47.0,55.0,28981495.0,2.7,27244.0,11.0,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,1000.0,40.1,4.16,25.66,2.662,desal_300,300.0,9.6,2239.6,8345.0,9630.0,985207.0,7.5,457.0,2242.5,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,1000.0,40.1,4.16,25.66,2.662,raw_seawater,35000.0,9.6,9.6,62.0,73.0,114940772.0,7.5,54026.0,11.9,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,1000.0,40.1,4.16,25.66,2.662,blend_10pct_sw,3770.0,9.6,169.3,655.0,757.0,12380763.0,7.4,5813.0,171.6,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,1000.0,40.1,4.16,25.66,2.662,blend_25pct_sw,8975.0,9.6,65.5,270.0,313.0,29474098.0,7.5,13854.0,67.8,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,1000.0,40.1,4.16,25.66,2.662,blend_50pct_sw,17650.0,9.6,28.6,132.0,154.0,57962989.0,7.5,27245.0,30.9,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,2000.0,200.6,4.16,256.77,5.325,desal_300,300.0,48.2,11203.4,41743.0,48173.0,1970413.0,37.4,456.0,11217.0,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,2000.0,200.6,4.16,256.77,5.325,raw_seawater,35000.0,48.2,48.2,310.0,365.0,229881543.0,37.2,54047.0,59.2,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,2000.0,200.6,4.16,256.77,5.325,blend_10pct_sw,3770.0,48.2,847.1,3277.0,3789.0,24761526.0,37.2,5813.0,858.5,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,2000.0,200.6,4.16,256.77,5.325,blend_25pct_sw,8975.0,48.2,327.9,1349.0,1564.0,58948196.0,37.3,13859.0,338.9,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+carson_sink,2000.0,200.6,4.16,256.77,5.325,blend_50pct_sw,17650.0,48.2,143.0,662.0,771.0,115925978.0,37.2,27258.0,154.0,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+sevier,500.0,26.5,3.8,8.48,1.216,desal_300,300.0,7.0,1620.2,6037.0,6967.0,449974.0,5.5,458.0,1622.4,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+sevier,500.0,26.5,3.8,8.48,1.216,raw_seawater,35000.0,7.0,7.0,45.0,53.0,52496987.0,5.4,54052.0,8.6,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+sevier,500.0,26.5,3.8,8.48,1.216,blend_10pct_sw,3770.0,7.0,122.5,474.0,548.0,5654675.0,5.4,5822.0,124.2,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+sevier,500.0,26.5,3.8,8.48,1.216,blend_25pct_sw,8975.0,7.0,47.4,195.0,226.0,13461727.0,5.4,13861.0,49.1,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+sevier,500.0,26.5,3.8,8.48,1.216,blend_50pct_sw,17650.0,7.0,20.7,96.0,112.0,26473481.0,5.4,27258.0,22.3,src/demand.py salinity_trajectory / years_to_reach (C=C0+Q*Cin*t/V),,,
+GSL_south_arm_4198,761.8,17.4,,8.5,0.25,gsl_raw_seawater,35000.0,,,,,10792966.0,,,,"C0 south arm 140000 mg/L (D19); V USGS 2023 GSL elevation-area-volume tables (D18); assumes added water evaporates (level held), no salt export",13.6,34.0,140000.0
+GSL_south_arm_4198,761.8,17.4,,8.5,0.5,gsl_raw_seawater,35000.0,,,,,21585932.0,,,,"C0 south arm 140000 mg/L (D19); V USGS 2023 GSL elevation-area-volume tables (D18); assumes added water evaporates (level held), no salt export",6.8,17.0,140000.0
+GSL_south_arm_4198,761.8,17.4,,8.5,0.8,gsl_raw_seawater,35000.0,,,,,34537491.0,,,,"C0 south arm 140000 mg/L (D19); V USGS 2023 GSL elevation-area-volume tables (D18); assumes added water evaporates (level held), no salt export",4.3,10.6,140000.0
+GSL_south_arm_4198,761.8,17.4,,8.5,1.0,gsl_raw_seawater,35000.0,,,,,43171864.0,,,,"C0 south arm 140000 mg/L (D19); V USGS 2023 GSL elevation-area-volume tables (D18); assumes added water evaporates (level held), no salt export",3.4,8.5,140000.0
+GSL_south_arm_4198,761.8,17.4,,8.5,0.25,gsl_desal_brine,63391.0,,,,,19547884.0,,,,"C0 south arm 140000 mg/L (D19); V USGS 2023 GSL elevation-area-volume tables (D18); assumes added water evaporates (level held), no salt export",7.5,18.8,140000.0
+GSL_south_arm_4198,761.8,17.4,,8.5,0.5,gsl_desal_brine,63391.0,,,,,39095768.0,,,,"C0 south arm 140000 mg/L (D19); V USGS 2023 GSL elevation-area-volume tables (D18); assumes added water evaporates (level held), no salt export",3.8,9.4,140000.0
+GSL_south_arm_4198,761.8,17.4,,8.5,0.8,gsl_desal_brine,63391.0,,,,,62553228.0,,,,"C0 south arm 140000 mg/L (D19); V USGS 2023 GSL elevation-area-volume tables (D18); assumes added water evaporates (level held), no salt export",2.3,5.9,140000.0
+GSL_south_arm_4198,761.8,17.4,,8.5,1.0,gsl_desal_brine,63391.0,,,,,78191535.0,,,,"C0 south arm 140000 mg/L (D19); V USGS 2023 GSL elevation-area-volume tables (D18); assumes added water evaporates (level held), no salt export",1.9,4.7,140000.0
+GSL_south_arm_4198,761.8,17.4,,8.5,0.25,gsl_desal_product,300.0,,,,,92511.0,,,,"C0 south arm 140000 mg/L (D19); V USGS 2023 GSL elevation-area-volume tables (D18); assumes added water evaporates (level held), no salt export",1586.8,3966.9,140000.0
+GSL_south_arm_4198,761.8,17.4,,8.5,0.5,gsl_desal_product,300.0,,,,,185022.0,,,,"C0 south arm 140000 mg/L (D19); V USGS 2023 GSL elevation-area-volume tables (D18); assumes added water evaporates (level held), no salt export",793.4,1983.5,140000.0
+GSL_south_arm_4198,761.8,17.4,,8.5,0.8,gsl_desal_product,300.0,,,,,296036.0,,,,"C0 south arm 140000 mg/L (D19); V USGS 2023 GSL elevation-area-volume tables (D18); assumes added water evaporates (level held), no salt export",495.9,1239.7,140000.0
+GSL_south_arm_4198,761.8,17.4,,8.5,1.0,gsl_desal_product,300.0,,,,,370045.0,,,,"C0 south arm 140000 mg/L (D19); V USGS 2023 GSL elevation-area-volume tables (D18); assumes added water evaporates (level held), no salt export",396.7,991.7,140000.0
