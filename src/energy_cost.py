@@ -34,15 +34,28 @@ HOURS_PER_YR = SEC_PER_YR / 3600.0          # 8766 h/yr -> 1 GW avg = 8.766 TWh/
 FT_PER_MI = MI / 0.3048                      # 5280
 CF_PER_CY = 27.0                             # ft3 per yd3 (exact)
 ACRES_PER_SQMI = 640.0                       # exact
-MMBTU_PER_BCF = 1.037e6                      # EIA 2023 avg heat content 1,037 Btu/cf (see notes/E_NOTES.md)
-PEAKING_FACTOR = 1.1                         # installed MW / average MW (task brief)
-STORAGE_CF = 0.25                            # PLACEHOLDER arbitrage capacity factor of storage MW
+
+def _pp(section: str, key: str, default, sub: str = "value"):
+    """params.yaml value with fallback (keys proposed in notes/E_NOTES.md, merged in Phase 2)."""
+    try:
+        d = load_params()[section][key]
+        x = val(d, sub) if isinstance(d, dict) else d
+        return default if isinstance(x, dict) or x is None else float(x)
+    except (KeyError, TypeError):
+        return default
+
+
+MMBTU_PER_BCF = _pp("power", "gas_heat_content_btu_per_cf", 1037.0) * 1e3   # EIA 2023 1,037 Btu/cf -> MMBtu/Bcf
+PEAKING_FACTOR = _pp("costs", "peaking_factor", 1.1)                        # installed MW / average MW (task brief)
+STORAGE_CF = _pp("power", "storage_capacity_factor", 0.25)                  # PLACEHOLDER arbitrage capacity factor
 
 # defaults used only if a key is missing from params.yaml
 _DEFAULTS = {
-    "dam_crest_to_height": 10.0,     # PLACEHOLDER crest length = 10 x height when unknown
-    "dam_us_slope": 2.5, "dam_ds_slope": 2.0, "dam_crest_width_ft": 30.0,
-    "dam_valley_shape_factor": 0.4,  # PLACEHOLDER, V-valley: volume ~0.4 x max-section x crest length
+    "dam_crest_to_height": _pp("costs", "dam_crest_to_height", 10.0),   # PLACEHOLDER crest length = 10 x H
+    "dam_us_slope": _pp("costs", "dam_slopes_h_per_v", 2.5, "us"),
+    "dam_ds_slope": _pp("costs", "dam_slopes_h_per_v", 2.0, "ds"),
+    "dam_crest_width_ft": _pp("costs", "dam_slopes_h_per_v", 30.0, "crest_width_ft"),
+    "dam_valley_shape_factor": _pp("costs", "dam_valley_shape_factor", 0.4),  # PLACEHOLDER V-valley factor
 }
 
 
@@ -175,14 +188,26 @@ def scenario_volumes(scenario: dict, overrides: dict | None = None) -> dict:
     evap_af = 0.0
     if hub:
         area = _num(hub.get("area_acres"))
-        evap_af = area * float(_g(P, "lakes.net_evap_ft_per_yr", 4.0))
+        e_p = float(_g(P, "lakes.net_evap_ft_per_yr", 4.0))
+        # hub-specific net evap (e.g. elevation-adjusted, run_all) scales with the params evap override
+        e_hub = _num(hub.get("net_evap_ft"), float("nan"))
+        if not math.isnan(e_hub):
+            e_p = e_hub * e_p / float(_g(load_params(), "lakes.net_evap_ft_per_yr", 4.0))
+        evap_af = area * e_p
+    # river/channel transit losses: delivery d['loss_fraction'] -> release = delivered / (1 - loss)
+    rels = [(d, a / (1.0 - min(max(_num(d.get("loss_fraction")), 0.0), 0.99))) for d, a in dels]
     deliv_af = sum(a for _, a in dels)
+    release_af = sum(a for _, a in rels)
     coastal_af = sum(a for _, a in coast)
-    via_source_route = deliv_af + evap_af if scenario.get("source_route") is not None else 0.0
-    desal_af = deliv_af + evap_af + coastal_af
+    has_src = scenario.get("source_route") is not None or bool(scenario.get("source_routes"))
+    # deliveries flagged 'direct' (own source->destination leg, e.g. hybrid) bypass the source->hub leg
+    hub_release_af = sum(a for d, a in rels if not d.get("direct"))
+    via_source_route = hub_release_af + evap_af if has_src else 0.0
+    desal_af = release_af + evap_af + coastal_af
     rec = float(_g(P, "desal.recovery_ratio", 0.45))
     gravity_af = sum(a for d, a in dels if d.get("gravity"))
-    return {"deliveries": dels, "coastal": coast, "hub_evap_af": evap_af,
+    return {"deliveries": dels, "releases": rels, "coastal": coast, "transit_loss_af": release_af - deliv_af,
+            "hub_evap_af": evap_af,
             "inland_delivered_af": deliv_af, "coastal_delivered_af": coastal_af,
             "delivered_af": deliv_af + coastal_af, "source_route_af": via_source_route,
             "desal_af": desal_af, "intake_af": desal_af / rec, "brine_af": desal_af / rec - desal_af,
@@ -192,6 +217,17 @@ def scenario_volumes(scenario: dict, overrides: dict | None = None) -> dict:
 # --------------------------------------------------------------------------------------
 # energy
 # --------------------------------------------------------------------------------------
+def source_legs(scenario: dict, source_route_af: float) -> list[tuple]:
+    """[(route row, AF/yr)] for the source->hub leg(s). 'source_routes' = [{'route', 'share'}] (flow split
+    across sources/corridors, shares sum to 1) takes precedence over the single 'source_route'."""
+    srs = scenario.get("source_routes")
+    if srs:
+        return [(s["route"], source_route_af * float(s.get("share", 1.0))) for s in srs]
+    if scenario.get("source_route") is not None:
+        return [(scenario["source_route"], source_route_af)]
+    return []
+
+
 def _route_kwh(route, P) -> tuple[float, float]:
     r = _row(route)
     return _num(r.get("pump_kwh_per_af")), _num(r.get("turbine_kwh_per_af"))
@@ -206,6 +242,33 @@ def _coastal_pump_kwh(c: dict, P: dict) -> float:
     return float(_g(P, "physics.kwh_per_af_ft_ideal", 1.0236)) * lift / eff
 
 
+def gravity_fractions(scenario: dict) -> dict:
+    """Shares of HUB-SERVED demand (coastal and 'direct' deliveries excluded from the numerator, coastal from the
+    denominator). One definition for every output (fix round 1, F1-18):
+    gravity_fraction: hub->destination leg is net energy-positive (turbine kWh/AF >= pump kWh/AF) AND the
+        destination is below the hub minimum operating level (hub 'mol_ft', else 'elev_ft'); legs with design
+        'none' (co-located) excluded.
+    pure_gravity_fraction: zero pumping on the hub->destination leg (river, co-located, or no stations).
+    No hub -> 0 for both."""
+    hub = scenario.get("hub")
+    dels = scenario.get("deliveries") or []
+    tot = sum(_num(d.get("maf_yr")) for d in dels)
+    if not hub or tot <= 0:
+        return {"gravity_fraction": 0.0, "pure_gravity_fraction": 0.0}
+    mol = _num(hub.get("mol_ft"), _num(hub.get("elev_ft"), float("nan")))
+    g = pg = 0.0
+    for d in dels:
+        if d.get("direct"):
+            continue
+        r = d.get("route") or {}
+        p, t = _num(r.get("pump_kwh_per_af")), _num(r.get("turbine_kwh_per_af"))
+        if t >= p and _num(r.get("end_ft"), 1e9) < mol and r.get("design") != "none":
+            g += _num(d.get("maf_yr"))
+        if p <= 0:
+            pg += _num(d.get("maf_yr"))
+    return {"gravity_fraction": g / tot, "pure_gravity_fraction": pg / tot}
+
+
 def scenario_energy(scenario: dict, overrides: dict | None = None) -> dict:
     """Annual energy by component [kWh/yr], totals [TWh/yr], average net GW, net kWh/AF delivered,
     gas-fired equivalent (MMBtu/yr, Bcf/yr, USD/yr)."""
@@ -213,11 +276,13 @@ def scenario_energy(scenario: dict, overrides: dict | None = None) -> dict:
     v = scenario_volumes(scenario, overrides)
     desal_spec = float(_g(P, "desal.kwh_per_af", 3000))
     e = {"desal_kwh": v["desal_af"] * desal_spec}
-    sp, st = _route_kwh(scenario.get("source_route"), P)
-    e["source_pump_kwh"] = v["source_route_af"] * sp
-    e["source_turbine_kwh"] = v["source_route_af"] * st
+    e["source_pump_kwh"] = e["source_turbine_kwh"] = 0.0
+    for route, af in source_legs(scenario, v["source_route_af"]):
+        sp, st = _route_kwh(route, P)
+        e["source_pump_kwh"] += af * sp
+        e["source_turbine_kwh"] += af * st
     dp = dt = 0.0
-    for d, af in v["deliveries"]:
+    for d, af in v["releases"]:
         p, t = _route_kwh(d.get("route"), P)
         dp += af * p
         dt += af * t
@@ -234,10 +299,10 @@ def scenario_energy(scenario: dict, overrides: dict | None = None) -> dict:
         gross_twh=(e["desal_kwh"] + pump) / 1e9, net_twh=net / 1e9,
         net_gw=twh_to_gw(net / 1e9), gross_gw=twh_to_gw((e["desal_kwh"] + pump) / 1e9),
         delivered_af=v["delivered_af"], desal_af=v["desal_af"], intake_af=v["intake_af"],
-        brine_af=v["brine_af"], hub_evap_af=v["hub_evap_af"],
+        brine_af=v["brine_af"], hub_evap_af=v["hub_evap_af"], transit_loss_af=v["transit_loss_af"],
         net_kwh_per_af=net / v["delivered_af"] if v["delivered_af"] > 0 else float("nan"),
         conveyance_net_kwh_per_af=(pump - turb) / v["delivered_af"] if v["delivered_af"] > 0 else float("nan"),
-        gravity_fraction=v["gravity_af"] / v["delivered_af"] if v["delivered_af"] > 0 else float("nan"),
+        **gravity_fractions(scenario),
         energy_recovery_ratio=turb / pump if pump > 0 else float("nan"),
     )
     hr = float(_g(P, "power.gas_heat_rate_btu_per_kwh_hhv", 7800))
@@ -312,10 +377,8 @@ def scenario_capex(scenario: dict, overrides: dict | None = None) -> dict:
     c["desal_plant"] = float(_g(P, "desal.capex_usd_per_af_yr", 20000)) * v["desal_af"]
     c["intake_outfall"] = float(_g(P, "desal.intake_outfall_usd_per_af_yr", 2000)) * v["desal_af"]
 
-    legs = []
-    if scenario.get("source_route") is not None:
-        legs.append((scenario["source_route"], v["source_route_af"]))
-    legs += [(d.get("route"), af) for d, af in v["deliveries"]]
+    legs = list(source_legs(scenario, v["source_route_af"]))
+    legs += [(d.get("route"), af) for d, af in v["releases"]]
     legs += [(cd["route"], af) for cd, af in v["coastal"] if cd.get("route") is not None]
     for route, af in legs:
         rc = route_capex(route, af, overrides)
@@ -336,7 +399,7 @@ def scenario_capex(scenario: dict, overrides: dict | None = None) -> dict:
         c["hub_dam"] = dam_fill_cy(hub) * float(_g(P, "costs.dam_usd_per_cy", 30))
         tkm = _num(hub.get("tunnel_km"))
         if tkm > 0:  # hub-specific tunnel (e.g. divide crossing) not already in a route row
-            q = v["inland_delivered_af"] / 1e6 * CFS_PER_MAFYR
+            q = _num(hub.get("tunnel_q_cfs"), v["inland_delivered_af"] / 1e6 * CFS_PER_MAFYR)
             c["hub_tunnel"] = float(_g(P, "hydraulics.tunnel.cost_per_mi_usd_mid", 250e6)) * tkm * 1000.0 / MI * _n_bores(q, P)
     base = sum(c.values())
     soft = float(_g(P, "costs.soft_cost_adder", 0.4))
@@ -440,7 +503,8 @@ def scenario_metrics(scenario: dict, overrides: dict | None = None) -> dict:
     sv = storage_value(scenario, overrides)
     hub = scenario.get("hub") or {}
     tun_mi = sum(_num(_row(r).get("tunnel_mi")) for r in
-                 [scenario.get("source_route")] + [d.get("route") for d in scenario.get("deliveries", []) or []])
+                 [scenario.get("source_route")] + [s["route"] for s in scenario.get("source_routes") or []]
+                 + [d.get("route") for d in scenario.get("deliveries", []) or []])
     row = {"id": scenario.get("id"), "has_hub": bool(scenario.get("hub")),
            "delivered_maf_yr": en["delivered_af"] / 1e6, "desal_maf_yr": en["desal_af"] / 1e6,
            "hub_evap_maf_yr": en["hub_evap_af"] / 1e6,

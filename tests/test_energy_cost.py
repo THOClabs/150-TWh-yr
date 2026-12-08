@@ -58,7 +58,9 @@ def test_scenario_energy_bookkeeping():
     assert e["net_twh"] == pytest.approx(net / 1e9, rel=1e-6)
     assert e["net_gw"] == pytest.approx(e["net_twh"] / 8.766, rel=1e-9)
     assert e["net_kwh_per_af"] == pytest.approx(net / 1.5e6, rel=1e-6)
-    assert e["gravity_fraction"] == pytest.approx(1.0 / 1.5)
+    # hub-served shares (coastal excluded); leg has no end_ft -> not counted as below-MOL gravity (F1-18)
+    assert e["pure_gravity_fraction"] == pytest.approx(1.0)
+    assert e["gravity_fraction"] == pytest.approx(0.0)
     assert e["gas_usd_per_kwh"] == pytest.approx(7800e-6 * 2.5)
 
 

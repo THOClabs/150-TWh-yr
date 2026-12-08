@@ -272,7 +272,38 @@ def build_dem_90m() -> Path:
 
 
 # ----------------------------------------------------------------------------- CLI
-STEPS = {"dem270": "build_dem_region_270m", "dem90": "build_dem_90m", "basins": "build_basins",
+def build_dem_270m_valleymin(out_path: Path | None = None) -> Path:
+    """Valley-preserving routing DEM: on the dem_region_270m.tif grid, each cell = MIN of the 3DEP 90 m cells
+    inside it (rasterio Resampling.min); cells without 90 m data keep the 270 m value. The 270 m Terrarium DEM
+    (bilinear, ~250 m native) fills narrow gorges (Grand Canyon inner gorge, Marble Canyon), which pushed least-
+    cost routes out of canyons onto plateaus (fix round 1, F1-14). Used by src/routing.py for the corridor
+    search; route profiles are sampled on the 90 m DEM where available."""
+    import rasterio
+    from rasterio.warp import Resampling, reproject
+    out_path = Path(out_path or DATA_PROC / "dem_region_270m_valleymin.tif")
+    with rasterio.open(DATA_PROC / "dem_region_270m.tif") as d270:
+        z270 = d270.read(1).astype("float32")
+        prof = d270.profile.copy()
+        nd270 = d270.nodata
+    with rasterio.open(DATA_PROC / "dem_region_90m.tif") as d90:
+        z90 = d90.read(1).astype("float32")
+        nd90 = d90.nodata
+        if nd90 is not None:
+            z90[z90 == nd90] = np.nan
+        dst = np.full(z270.shape, np.nan, "float32")
+        reproject(z90, dst, src_transform=d90.transform, src_crs=d90.crs, src_nodata=np.nan,
+                  dst_transform=prof["transform"], dst_crs=prof["crs"], dst_nodata=np.nan,
+                  resampling=Resampling.min)
+    out = np.where(np.isfinite(dst), dst, z270)
+    if nd270 is not None:
+        out[z270 == nd270] = nd270
+    prof.update(dtype="float32", compress="deflate")
+    with rasterio.open(out_path, "w", **prof) as o:
+        o.write(out.astype("float32"), 1)
+    return out_path
+
+
+STEPS = {"dem270": "build_dem_region_270m", "dem270valley": "build_dem_270m_valleymin", "huc8": "build_huc8_1407", "dem90": "build_dem_90m", "basins": "build_basins",
          "faults": "build_faults", "infra": "build_infrastructure", "sources": "build_sources",
          "lakes": "build_lakes", "evap": "build_evaporation"}
 
@@ -321,6 +352,24 @@ def _arcgis_query_geojson(layer_url, where, out_fields="*", offset_deg=None, geo
         Path(cache).parent.mkdir(parents=True, exist_ok=True)
         Path(cache).write_text(json.dumps(fc))
     return fc
+
+
+HUC8_BELOW_GLEN_CANYON = ["14070007"]   # Paria: joins the Colorado at Lees Ferry, ~15 mi below Glen Canyon Dam
+
+
+def build_huc8_1407():
+    """WBD HUC8 polygons of subregion 1407 -> data/processed/basins_huc8_1407.geojson (props huc8, name,
+    below_glen_canyon). Used by terrain.river_reach: outlets in a HUC8 that drains below Glen Canyon Dam
+    cannot reach Lake Powell by river (fix round 1, F2-10)."""
+    import geopandas as gpd
+    fc = _arcgis_query_geojson(f"{WBD}/4", "huc8 LIKE '1407%'", out_fields="huc8,name,areasqkm",
+                               offset_deg=0.001, page=50, cache=DATA_RAW / "wbd" / "wbd_huc8_1407_simpl0.001.geojson")
+    g = gpd.GeoDataFrame.from_features(fc["features"], crs="EPSG:4326")
+    g["geometry"] = g.geometry.make_valid()
+    g["below_glen_canyon"] = g["huc8"].isin(HUC8_BELOW_GLEN_CANYON)
+    out = DATA_PROC / "basins_huc8_1407.geojson"
+    g.to_file(out, driver="GeoJSON")
+    return out
 
 
 HUC2_KEEP = ["13", "14", "15", "16", "17", "18"]   # 14/15/16/18 required; 13 Rio Grande, 17 PNW for context
@@ -398,7 +447,7 @@ def build_faults():
 # public maps (OpenStreetMap / existing plant locations); see data/SOURCES.md.
 # Rule: Gulf of California sites north of 29.5 N are EXCLUDED (upper-gulf / Colorado-delta influence:
 # high salinity, tidal flats, Vaquita refuge) -> Puerto Penasco (31.3N), Puerto Libertad (29.9N) not listed.
-GULF_MAX_LAT = 29.5
+GULF_MAX_LAT = float(((load_params().get("sources") or {}).get("gulf_max_lat_deg") or {"value": 29.5})["value"])
 INTAKES = [
     ("SC_OXNARD", "Oxnard / Ormond Beach, CA", -119.205, 34.130, "pacific_socal", "power-plant outfall site; Hueneme Canyon nearby"),
     ("SC_HUNTINGTON", "Huntington Beach, CA", -117.993, 33.643, "pacific_socal", "proposed Poseidon HB site (AES)"),

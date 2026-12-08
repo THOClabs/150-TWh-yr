@@ -39,7 +39,11 @@ def _p(path: list[str], default):
 SEAWATER_TDS = _p(["lakes", "seawater_tds_mg_l"], 35000.0)          # mg/L
 DESAL_TDS = _p(["lakes", "desal_product_tds_mg_l"], 300.0)          # mg/L
 RECOVERY = _p(["desal", "recovery_ratio"], 0.45)                    # -
-HALITE_SAT_MG_L = (260_000.0, 300_000.0)  # mg/L; NaCl saturation ~26.4 wt% ~ 317 g/L soln; GSL north arm ~ 260-300 g/L (USGS/UGS)
+HALITE_SAT_MG_L = (float(_p(["lakes", "halite_saturation_mg_l", "low"], 317_000.0)),
+                   float(_p(["lakes", "halite_saturation_mg_l", "high"], 330_000.0)))
+# mg/L of SOLUTION: NaCl saturation 26.4 wt% x brine density ~1.20 kg/L = 317 g/L; GSL north arm at saturation
+# ~330 g/L (gsl_status.csv). Fix round 1 (F3-14): was 260-300 "mg/L" (a g/kg-type value).
+HALITE_COLS = tuple(f"yrs_to_halite_{int(round(v / 1000))}g_l" for v in HALITE_SAT_MG_L)
 
 # ---------------------------------------------------------------- demands
 # low / central / high in MAF/yr. src = key in data/SOURCES.md (Agent D section).
@@ -81,8 +85,9 @@ def _sample_dem_ft(lon: float, lat: float, path: Path = DEM_PATH) -> float | Non
 # id, name, lon, lat, known_elev_ft, elev_mode, demand_key/share or explicit maf, kind, basin, served_by, note
 # elev_mode: "pool" = operating water surface (destination head) used as elev_ft; "dem" = ground at delivery point.
 _DEST = [
-    ("LAKE_POWELL", "Lake Powell (Wahweap / Glen Canyon Dam)", -111.49, 36.94, 3600, "pool", ("colorado_gap", 0.4),
-     "reservoir", "colorado", "hub", "operating pool 3,600 ft (min power pool 3,490; full 3,700); 40% of Colorado gap"),
+    ("LAKE_POWELL", "Lake Powell (Wahweap / Glen Canyon Dam)", -111.49, 36.94, "powell_op", "pool", ("colorado_gap", 0.4),
+     "reservoir", "colorado", "hub", "operating pool 3,600 ft (params demand.lake_powell_operating_elev_ft; min power "
+     "pool 3,490; full 3,700); same level as hub B1 (F1-12); 40% of Colorado gap"),
     ("LAKE_MEAD", "Lake Mead (Boulder Basin / Hoover)", -114.74, 36.02, 1150, "pool", ("colorado_gap", 0.6),
      "reservoir", "colorado", "hub", "operating 1,150 ft chosen (range 1,100-1,220; full 1,229); 60% of Colorado gap (LB deficit)"),
     ("CAP_PHOENIX_TUCSON", "CAP / Phoenix AMA (delivery at Phoenix)", -112.07, 33.45, 1100, "dem", ("az_gw", 1.0),
@@ -93,8 +98,9 @@ _DEST = [
      "groundwater", "great_basin", "hub", "representative point; Las Vegas valley GW now near balance (artificial recharge)"),
     ("UT_GW", "Escalante Valley (Beryl-Enterprise) / Cedar Valley", -113.35, 37.85, 5150, "dem", ("ut_gw", 1.0),
      "groundwater", "great_basin", "hub", "Wasatch Front alternative ~4,300-4,500 ft"),
-    ("GREAT_SALT_LAKE", "Great Salt Lake (south arm)", -112.50, 41.00, 4198, "pool", ("gsl", 1.0),
-     "terminal_lake", "great_basin", "hub", "target 4,198 ft NGVD29 (bottom of healthy range 4,198-4,205)"),
+    ("GREAT_SALT_LAKE", "Great Salt Lake (south arm)", -112.50, 41.00, "gsl_navd88", "pool", ("gsl", 1.0),
+     "terminal_lake", "great_basin", "hub", "target 4,198 ft NGVD29 (bottom of healthy range 4,198-4,205) = "
+     "4,201.48 ft NAVD88 (+ lakes.gsl_datum_offset_navd88_minus_ngvd29_ft 3.48; USGS EAV tables)"),
     ("NEVADA_LAKE_CARSON", "New lake: Carson Sink (Lahontan) OPTION", -118.40, 39.80, 3870, "pool", "lake:carson_sink",
      "terminal_lake_option", "great_basin", "hub", "alternative to NEVADA_LAKE_SEVIER; maf = steady evap at params nevada_lake_area_sqmi"),
     ("NEVADA_LAKE_SEVIER", "New lake: Sevier Lake (Bonneville) OPTION", -113.15, 38.90, 4520, "pool", "lake:sevier",
@@ -137,7 +143,8 @@ def evap_components(basin: str) -> dict:
         except Exception:
             pass
     e = NET_EVAP[basin]
-    return dict(gross=e["gross"], precip=e["precip"], net=e["gross"] - e["precip"], src=e["src"] + " " + e["note"])
+    net = float(_p(["lakes", "net_evap_ft_per_yr_by_basin", basin], e["gross"] - e["precip"]))
+    return dict(gross=e["gross"], precip=e["precip"], net=net, src=e["src"] + " " + e["note"])
 
 
 def net_evap_ft(basin: str) -> float:
@@ -255,7 +262,8 @@ def _gsl_status(item: str, default: float) -> float:
         return default
 
 
-GSL_SOUTH_TDS_MG_L = _gsl_status("gsl_south_arm_salinity_g_l", 140.0) * 1000.0   # mg/L; south arm 2024-25 ~ 120-160 g/L, near healthy 120-150 (UGS/Strike Team)
+GSL_SOUTH_TDS_MG_L = _gsl_status("gsl_south_arm_salinity_g_l",
+                                 _p(["lakes", "gsl_south_arm_tds_mg_l"], 140000.0) / 1000.0) * 1000.0   # mg/L; south arm 2024-25 ~ 120-160 g/L, near healthy 120-150 (UGS/Strike Team)
 GSL_TARGET_ELEV_FT = _p(["demand", "great_salt_lake_target_elev_ft"], 4198)
 
 
@@ -336,15 +344,65 @@ def basin_hypsometry(seed_lonlat, dem_path: Path = DEM_PATH, window_km: float = 
     n = np.searchsorted(lv_s, elevs, side="right")
     area_m2 = n * cell_m2
     vol_m3 = np.where(n > 0, (elevs * n - np.where(n > 0, cz[np.maximum(n - 1, 0)], 0)) * FT * cell_m2, 0.0)
+    zmin_run = np.minimum.accumulate(zz_s)          # lowest ground among cells flooded so far
+    min_ground = np.where(n > 0, zmin_run[np.maximum(n - 1, 0)], zmin)
     return pd.DataFrame(dict(elev_ft=elevs, area_sqmi=area_m2 / SQMI_M2, volume_maf=vol_m3 / AF_M3 / 1e6,
-                             touches_edge=elevs >= edge_level, bed_elev_ft=zmin))
+                             touches_edge=elevs >= edge_level, bed_elev_ft=zmin, min_ground_ft=min_ground))
 
 
 # ---------------------------------------------------------------- builders
+_HYP = {}
+
+
+def basin_lake(b: str) -> dict:
+    """Cached DEM hypsometry of a LAKE_BASINS key: hyp DataFrame, effective bed, spill (first 1-ft step where
+    the area jumps > 500 sq mi = merge with a neighbouring basin) or None."""
+    if b not in _HYP:
+        cfg = LAKE_BASINS[b]
+        hyp = basin_hypsometry(cfg["seed"], window_km=cfg["window_km"], max_rise_ft=900 if b == "sevier" else 600,
+                               step_ft=1.0)
+        bed, spill = np.nan, None
+        if hyp is not None:
+            bed = float(hyp.elev_ft[hyp.area_sqmi >= 1.0].iloc[0])   # ignores single-cell DEM pits
+            j = np.nonzero(np.diff(hyp.area_sqmi.values) > 500)[0]
+            if len(j):
+                spill = dict(elev=float(hyp.elev_ft.iloc[j[0]]), area=float(hyp.area_sqmi.iloc[j[0]]),
+                             vol=float(hyp.volume_maf.iloc[j[0]]))
+        _HYP[b] = dict(hyp=hyp, bed=bed, spill=spill)
+    return _HYP[b]
+
+
+def lake_level(b: str, area_sqmi: float) -> dict:
+    """Water surface (ft NAVD88) of a standalone terminal lake of `area_sqmi` in basin b, from the DEM
+    hypsometry. The area is capped at the basin's max standalone (pre-spill) area. Keys: wse_ft, area_sqmi
+    (used), requested_sqmi, capped (bool), max_standalone_sqmi. Fix round 1 (F2-14, F3-08)."""
+    L = basin_lake(b)
+    hyp, spill = L["hyp"], L["spill"]
+    cap = spill["area"] if spill else np.inf
+    a = float(min(area_sqmi, cap))
+    out = dict(requested_sqmi=float(area_sqmi), area_sqmi=a, capped=bool(area_sqmi > cap + 1e-9),
+               max_standalone_sqmi=float(cap), wse_ft=np.nan)
+    if hyp is not None and hyp.area_sqmi.max() >= a:
+        k = int(np.argmax(hyp.area_sqmi.values >= a - 1e-9))
+        if spill and a >= spill["area"] - 1e-9:
+            k = int(np.nonzero(hyp.elev_ft.values == spill["elev"])[0][0])
+        out["wse_ft"] = float(hyp.elev_ft.iloc[k])
+    return out
+
+
 def _dest_rows(area_sqmi: float) -> list[dict]:
     rows = []
     for (i, name, lon, lat, known, mode, dem_key, kind, basin, served, note) in _DEST:
         dem = _sample_dem_ft(lon, lat)
+        lake = None
+        if known == "gsl_navd88":
+            known = float(GSL_TARGET_ELEV_FT) + float(_p(["lakes", "gsl_datum_offset_navd88_minus_ngvd29_ft"], 3.48))
+        elif known == "powell_op":
+            known = float(_p(["demand", "lake_powell_operating_elev_ft"], 3600.0))
+        if isinstance(dem_key, str):
+            lake = lake_level(dem_key.split(":")[1], area_sqmi)
+            if np.isfinite(lake["wse_ft"]):
+                known = round(lake["wse_ft"], 1)
         if mode == "pool":
             elev, esrc = known, f"operating/target pool (D-notes); DEM={dem:.0f} ft" if dem is not None else "operating/target pool"
         elif dem is not None:
@@ -353,8 +411,12 @@ def _dest_rows(area_sqmi: float) -> list[dict]:
             elev, esrc = known, "known value (DEM absent)"
         if isinstance(dem_key, str):
             b = dem_key.split(":")[1]
-            maf = lake_steady_inflow_maf(area_sqmi, net_evap_ft(b))
-            src = f"area {area_sqmi} sqmi x net evap {net_evap_ft(b):.2f} ft/yr ({evap_components(b)['src'][:60]})"
+            a = lake["area_sqmi"]
+            maf = lake_steady_inflow_maf(a, net_evap_ft(b))
+            src = (f"area {a:.0f} sqmi" + (f" (requested {area_sqmi:.0f}, capped at max standalone "
+                                            f"{lake['max_standalone_sqmi']:.0f})" if lake["capped"] else "")
+                   + f" x net evap {net_evap_ft(b):.2f} ft/yr ({evap_components(b)['src'][:60]}); elev = DEM "
+                   f"hypsometry water surface at that area (src/demand.py lake_level)")
         else:
             key, share = dem_key
             maf = DEMANDS[key]["central"] * share
@@ -396,18 +458,8 @@ def build_lake_scenarios(write: bool = True) -> pd.DataFrame:
     for b, cfg in LAKE_BASINS.items():
         ec = evap_components(b)
         e = ec["net"]
-        hyp = basin_hypsometry(cfg["seed"], window_km=cfg["window_km"], max_rise_ft=900 if b == "sevier" else 600,
-                               step_ft=1.0)
-        spill = None
-        if hyp is not None:
-            # effective bed: first level with >= 1 sq mi (ignores single-cell DEM pits)
-            bed = float(hyp.elev_ft[hyp.area_sqmi >= 1.0].iloc[0])
-            # spill = first 1-ft step where area jumps > 500 sq mi (basin merges with a neighbour)
-            da = np.diff(hyp.area_sqmi.values)
-            j = np.nonzero(da > 500)[0]
-            if len(j):
-                spill = dict(elev=float(hyp.elev_ft.iloc[j[0]]), area=float(hyp.area_sqmi.iloc[j[0]]),
-                             vol=float(hyp.volume_maf.iloc[j[0]]))
+        L0 = basin_lake(b)
+        hyp, bed, spill = L0["hyp"], L0["bed"], L0["spill"]
         for a in AREAS:
             r = dict(basin_key=b, paleo_basin=cfg["basin"], seed_lon=cfg["seed"][0], seed_lat=cfg["seed"][1],
                      area_sqmi=a, gross_evap_ft_yr=ec["gross"], precip_ft_yr=ec["precip"],
@@ -421,7 +473,8 @@ def build_lake_scenarios(write: bool = True) -> pd.DataFrame:
                     standalone = True
                 h = hyp.iloc[k]
                 r.update(bed_elev_ft=round(bed), wse_ft=float(h.elev_ft),
-                         max_depth_ft=round(float(h.elev_ft - bed), 1),
+                         # deepest point of the water body actually modelled (merged body if not standalone; F3-07)
+                         max_depth_ft=round(float(h.elev_ft - (bed if standalone else h.min_ground_ft)), 1),
                          avg_depth_ft=round(float(h.volume_maf * 1e6 / (h.area_sqmi * ACRES_PER_SQMI)), 1),
                          dem_volume_maf=round(float(h.volume_maf), 2), dem_area_sqmi=round(float(h.area_sqmi), 0),
                          standalone=bool(standalone), spills_window_edge=bool(h.touches_edge),
@@ -468,8 +521,8 @@ def build_salinity_scenarios(write: bool = True, lakes: pd.DataFrame | None = No
             rows.append(dict(geometry=gname, area_sqmi=a, avg_depth_ft=d, net_evap_ft_yr=e, volume_maf=round(V, 2),
                              inflow_maf_yr=round(Q, 3), case=cname, inflow_tds_mg_l=round(cin, 0),
                              yrs_to_double=round(yrs(2 * cin), 1), yrs_to_70g_l=round(yrs(70_000), 1),
-                             yrs_to_halite_260g_l=round(yrs(HALITE_SAT_MG_L[0]), 0),
-                             yrs_to_halite_300g_l=round(yrs(HALITE_SAT_MG_L[1]), 0),
+                             **{HALITE_COLS[0]: round(yrs(HALITE_SAT_MG_L[0]), 0),
+                                HALITE_COLS[1]: round(yrs(HALITE_SAT_MG_L[1]), 0)},
                              salt_t_per_yr=round(Q * 1e6 * AF_M3 * cin / 1e6, 0),
                              fill_yrs_at_2x_steady=round(t_full, 1), tds_at_full_mg_l=round(c_full, 0),
                              yrs_to_70g_l_from_fill_start=round(_first_year(tr, 70_000), 1) if cin < 70_000 else 0.0,
@@ -496,8 +549,8 @@ def build_salinity_scenarios(write: bool = True, lakes: pd.DataFrame | None = No
 
 
 def build_all() -> dict:
-    dest = build_destinations()
     lakes = build_lake_scenarios()
+    dest = build_destinations()
     sal = build_salinity_scenarios(lakes=lakes)
     return dict(destinations=dest, lakes=lakes, salinity=sal, totals=demand_totals(dest), brine=brine_per_af())
 

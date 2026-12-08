@@ -53,6 +53,7 @@ _DEFAULTS = {  # proposed params (see notes/B_NOTES.md "Proposed params.yaml cha
     "max_tunnel_km": 30.0,
     "max_dam_axis_km": 8.0,
     "max_dam_fill_myd3": 150.0,
+    "max_dam_height_ft": 300.0,
     "named_exclusion_km": 25.0,
 }
 
@@ -83,6 +84,51 @@ def storage_gwh(volume_maf, head_ft, eff: float | None = None):
     """
     e = 1.0 if eff is None else eff
     return np.asarray(volume_maf) * np.maximum(np.asarray(head_ft), 0.0) * kwh_per_af_ft() * e
+
+
+def active_storage(z, pool, level_ft, mol_ft, ref_ft, cell_m2):
+    """Usable (active) storage of a gridded pool: water between max(ground, MOL) and the full level.
+
+    Returns (active_maf, gwh_ideal) where gwh_ideal = kWh/(AF*ft) * sum_cells AF/ft * integral_a^L (y - ref) dy,
+    a = max(ground, MOL, ref): each layer is credited with its own head above `ref`, not the full-pool head
+    (fix round 1, F1-11). Cells flattened to an existing lake surface contribute only above it.
+    """
+    g = np.nan_to_num(np.asarray(z, float)[pool], nan=level_ft)
+    a = np.maximum(g, mol_ft)
+    dep = np.clip(level_ft - a, 0, None)
+    af_per_ft = cell_m2 * FT / AF_M3
+    vol_af = dep.sum() * af_per_ft
+    lo = np.minimum(np.maximum(a, ref_ft), level_ft)
+    hi = max(level_ft, ref_ft)
+    e = (0.5 * ((hi - ref_ft) ** 2 - (lo - ref_ft) ** 2)).sum() * af_per_ft * kwh_per_af_ft()  # kWh
+    return float(vol_af / 1e6), float(e / 1e6)
+
+
+def powerlaw_band(volume_maf, area_acres, depth_ft, base_ft, lo_ft, hi_ft, ref_ft, n_pts=400):
+    """Volume (MAF) and ideal energy (GWh, head above ref_ft) of the band lo_ft..hi_ft of a reservoir known
+    only by full-pool volume V0, area A0 and max depth D (no bathymetry in the DEM): power-law hypsometry
+    V(h) = V0 (h/D)^n with n = A0*D/V0 (so dV/dh = A0 at full pool). Used for existing pools (H1 below
+    the DEM water surface, B1 Lake Powell). Fix round 1 (F1-11)."""
+    n = area_acres * depth_ft / (volume_maf * 1e6)
+    h = np.linspace(max(lo_ft - base_ft, 0.0), max(hi_ft - base_ft, 0.0), n_pts)
+    V = volume_maf * (h / depth_ft) ** n
+    y = base_ft + h
+    dv = np.diff(V)
+    head = np.maximum(0.5 * (y[1:] + y[:-1]) - ref_ft, 0.0)
+    return float(V[-1] - V[0]), float((dv * 1e6 * head).sum() * kwh_per_af_ft() / 1e6)
+
+
+def tailwater_ft(z, rc, pool=None, radius_cells=3):
+    """River level just below a dam: min DEM within radius_cells (90 m -> +-270 m) of the dam's lowest axis
+    point, excluding pool cells. Turbine head on a river outlet = pool level - tailwater (F1-13)."""
+    r, c = rc
+    H, W = z.shape
+    r0, r1, c0, c1 = max(r - radius_cells, 0), min(r + radius_cells + 1, H), max(c - radius_cells, 0), \
+        min(c + radius_cells + 1, W)
+    sub = np.array(z[r0:r1, c0:c1], float)
+    if pool is not None:
+        sub[pool[r0:r1, c0:c1]] = np.nan
+    return float(np.nanmin(sub)) if np.isfinite(sub).any() else float("nan")
 
 
 # ---------------------------------------------------------------- CRS helpers
@@ -203,7 +249,10 @@ def cross_valley_axis(z, r, c, crest_ft, res_m, max_half_m=None, n_angles=36):
     ts = np.arange(-e1, e0 + 1e-9, 0.5)
     rr = np.clip(np.rint(r + ts * dr).astype(int), 0, H - 1)
     cc = np.clip(np.rint(c + ts * dc).astype(int), 0, W - 1)
-    return dict(length_m=L, theta=th, p0=p0, p1=p1, profile_ft=z[rr, cc], step_m=0.5 * res_m)
+    prof = z[rr, cc]
+    k = int(np.nanargmin(prof)) if np.isfinite(prof).any() else len(prof) // 2
+    return dict(length_m=L, theta=th, p0=p0, p1=p1, profile_ft=prof, step_m=0.5 * res_m,
+                min_ft=float(prof[k]), low_rc=(int(rr[k]), int(cc[k])))
 
 
 def dam_fill_yd3(profile_ft, step_m, crest_ft, crest_w_ft=None, us=None, ds=None) -> float:
@@ -392,8 +441,15 @@ def impound(win: Win, dam_rc, crest_ft, seed=None, axis=None, max_dikes=None, ma
     if existing_pool_ft is not None:
         depth = np.where(pool, np.clip(level - np.maximum(np.nan_to_num(z, nan=level), existing_pool_ft), 0, None), 0)
     vol_af = depth.sum() * FT * win.cell_m2 / AF_M3
+    # structural (max-section) height on the model's own axis: crest - lowest ground crossed (F2-08)
+    ax_m = axis_cells(z.shape, axis["p0"], axis["p1"])
+    found_ft = float(min(np.nanmin(win.z[ax_m]), crest_ft))  # original DEM (not the flattened lake surface)
+    low = np.argwhere(ax_m & (win.z == np.nanmin(win.z[ax_m])))
+    low_rc = (int(low[0][0]), int(low[0][1])) if len(low) else axis["low_rc"]
     return dict(level_ft=level, pool=pool, barrier=barrier, z=z, seed=seed, axis=axis, dikes=dikes,
                 leak=leak, edge_leak=edge, volume_maf=vol_af / 1e6,
+                foundation_ft=found_ft, structural_height_ft=crest_ft - found_ft,
+                tailwater_ft=tailwater_ft(win.z, low_rc, pool),
                 area_acres=pool.sum() * win.cell_m2 / ACRE_M2,
                 dam_fill_yd3=dam_fill_yd3(axis["profile_ft"], axis["step_m"], crest_ft),
                 dike_fill_yd3=sum(d["fill_yd3"] for d in dikes))
@@ -401,14 +457,20 @@ def impound(win: Win, dam_rc, crest_ft, seed=None, axis=None, max_dikes=None, ma
 
 def _curve_row(win, dam_rc, base_ft, H, crest, res, existing_pool_ft=None, existing_volume_maf=0.0,
                side="colorado", mol_ft_override=None):
-    row = dict(dam_height_ft=H, crest_elev_ft=crest)
+    """One stage-curve row. dam_height_ft = structural height on the dam axis (crest - lowest axis ground,
+    F2-08); nominal_height_ft = crest - ground at the dam point (the search step). storage_gwh* = ideal energy
+    of the ACTIVE volume only (between MOL and the full level), each layer at its own head (F1-11)."""
+    row = dict(dam_height_ft=H, nominal_height_ft=H, crest_elev_ft=crest)
     if res is None:
         row.update(area_acres=np.nan, volume_maf=np.nan, water_level_ft=np.nan, notes="no closed axis")
         return row
     vol = res["volume_maf"] + (existing_volume_maf if existing_pool_ft is not None else 0.0)
     lev = res["level_ft"]
     leak = res["leak"]
-    row.update(area_acres=res["area_acres"], volume_maf=vol, water_level_ft=lev,
+    found = min(float(res.get("foundation_ft", crest - H)), float(base_ft))  # dam point lies on the axis
+    row.update(dam_height_ft=crest - found, foundation_ft=found,
+               tailwater_ft=float(res.get("tailwater_ft", np.nan)),
+               area_acres=res["area_acres"], volume_maf=vol, water_level_ft=lev,
                dam_axis_ft=res["axis"]["length_m"] / FT, dam_fill_yd3=res["dam_fill_yd3"],
                n_dikes=len(res["dikes"]), dike_fill_yd3=res["dike_fill_yd3"],
                max_dike_ft=max([d["height_ft"] for d in res["dikes"]], default=0.0),
@@ -420,10 +482,22 @@ def _curve_row(win, dam_rc, base_ft, H, crest, res, existing_pool_ft=None, exist
         if res["pool"].any() else np.nan
     if existing_pool_ft is not None and mol_ft_override is not None:
         row["mol_ft"] = mol_ft_override
-    gp = storage_gwh(vol, lev - hub_param("head_ref_colorado_ft"))
-    gg = storage_gwh(vol, lev - hub_param("head_ref_greatbasin_ft"))
-    row.update(storage_gwh_powell=float(gp), storage_gwh_gsl=float(gg))
-    row["storage_gwh"] = float(gp if side == "colorado" else gg)
+    mol = row["mol_ft"]
+    out = {}
+    for key, ref in (("powell", hub_param("head_ref_colorado_ft")), ("gsl", hub_param("head_ref_greatbasin_ft"))):
+        if not np.isfinite(mol):
+            out[key] = (np.nan, np.nan)
+            continue
+        v, e = active_storage(res["z"], res["pool"], lev, mol, ref, win.cell_m2)
+        if existing_pool_ft is not None and existing_volume_maf > 0 and mol < existing_pool_ft:
+            # existing pool below the DEM water surface: power-law hypsometry (no bathymetry)
+            a0 = float((res["pool"] & (res["z"] < existing_pool_ft)).sum()) * win.cell_m2 / ACRE_M2
+            dv, de = powerlaw_band(existing_volume_maf, a0, existing_pool_ft - base_ft, base_ft, mol,
+                                   existing_pool_ft, ref)
+            v, e = v + dv, e + de
+        out[key] = (v, e)
+    row.update(active_maf=out["powell"][0], storage_gwh_powell=out["powell"][1], storage_gwh_gsl=out["gsl"][1])
+    row["storage_gwh"] = float(row["storage_gwh_powell"] if side == "colorado" else row["storage_gwh_gsl"])
     row["storage_gwh_net"] = row["storage_gwh"] * turbine_eff()
     return row
 
@@ -528,7 +602,7 @@ DESTS = [
      ("1401", "1402", "1403", "1404", "1405", "1406", "1407", "1408")),
     ("LAKE_MEAD", "Lake Mead", -114.74, 36.02, 1220.0, "colorado",
      ("1401", "1402", "1403", "1404", "1405", "1406", "1407", "1408", "1501", "1502")),
-    ("GREAT_SALT_LAKE", "Great Salt Lake", -112.55, 41.10, 4200.0, "greatbasin", ("1601", "1602")),
+    ("GREAT_SALT_LAKE", "Great Salt Lake", -112.55, 41.10, 4201.5, "greatbasin", ("1601", "1602")),
     ("UTAH_LAKE", "Utah Lake", -111.80, 40.22, 4489.0, "greatbasin", ("1602*",)),
     ("SEVIER_LAKE", "Sevier Lake (dry bed)", -113.15, 38.90, 4520.0, "greatbasin", ("1603",)),
     ("CARSON_SINK", "Carson Sink", -118.40, 39.80, 3870.0, "greatbasin", ("1605",)),
@@ -541,10 +615,31 @@ def _utah_lake_drainage(lon, lat):
     return -111.95 <= lon <= -110.9 and 39.6 <= lat <= 40.75
 
 
+@lru_cache(maxsize=1)
+def _below_glen_canyon_geom():
+    """Union of HUC8s in 1407 that drain to the Colorado below Glen Canyon Dam (Paria), EPSG:4326."""
+    p = DATA_PROC / "basins_huc8_1407.geojson"
+    if not p.exists():
+        from .data_fetch import build_huc8_1407
+        build_huc8_1407()
+    import geopandas as gpd
+    g = gpd.read_file(p)
+    return g[g["below_glen_canyon"].astype(bool)].geometry.union_all()
+
+
+def below_glen_canyon(lon, lat) -> bool:
+    from shapely.geometry import Point
+    return bool(_below_glen_canyon_geom().contains(Point(float(lon), float(lat))))
+
+
 def river_reach(huc4, lon, lat):
+    """Destinations downstream by river of an outlet in `huc4` at lon/lat. LAKE_POWELL excludes HUC8s of
+    1407 that enter the Colorado below Glen Canyon Dam (Paria, 14070007; fix round 1, F2-10)."""
     out = set()
     for did, _, _, _, _, _, hucs in DESTS:
         if huc4 in hucs or ("1602*" in hucs and huc4 == "1602" and _utah_lake_drainage(lon, lat)):
+            if did == "LAKE_POWELL" and huc4 == "1407" and below_glen_canyon(lon, lat):
+                continue
             out.add(did)
     return out
 
@@ -759,12 +854,15 @@ def evaluate_site(win, dam_rc, seed, heights, groups, min_maf):
         if ub < min_maf:
             return None
     maxfill = hub_param("max_dam_fill_myd3") * 1e6
+    maxh = hub_param("max_dam_height_ft")
     for H in sorted(heights, reverse=True):
         res = impound(win, dam_rc, base + H, seed=seed, max_dikes=2)
         if res is None or res["volume_maf"] < min_maf or res["edge_leak"]:
             break
         if res["dam_fill_yd3"] + res["dike_fill_yd3"] > maxfill:
             continue  # larger than any embankment built (Tarbela ~160 Myd3); try lower heights
+        if res["structural_height_ft"] > maxh + 0.5:
+            continue  # axis crosses ground below the dam point: true max section > hub.max_dam_height_ft (F2-08)
         out[H] = res
     if not out:
         return None
@@ -808,7 +906,7 @@ def search_sites(dem_path, center_lonlat, search_radius_km=None, window_km=35.0,
         best = None
         for H, res in ev["results"].items():  # design height = best pre-score among heights >= min storage
             d = describe_site(win, res, rc, groups)
-            sc = prescore(res["level_ft"], len(d["basins_reached"]), d["tunnel_km"], H, fc,
+            sc = prescore(res["level_ft"], len(d["basins_reached"]), d["tunnel_km"], res["structural_height_ft"], fc,
                           res["volume_maf"], (res["dam_fill_yd3"] + res["dike_fill_yd3"]) / 1e6)
             if best is None or sc > best[0]:
                 best = (sc, H, res, d)
@@ -843,6 +941,9 @@ def _site_curve_df(site, heights):
 
 
 def _feature(cid, name, kind, lon, lat, spill, H, crest, curve_row, desc, faults, notes, extra=None):
+    nominal_h = H
+    if pd.notna(curve_row.get("foundation_ft", np.nan)):  # structural height / foundation on the axis (F2-08)
+        spill, H = float(curve_row["foundation_ft"]), round(float(curve_row["dam_height_ft"]), 1)
     props = dict(id=cid, name=name, kind=kind, lon=round(lon, 5), lat=round(lat, 5),
                  spill_elev_ft=round(spill, 1), dam_height_ft=H, crest_elev_ft=round(crest, 1),
                  storage_maf=round(float(curve_row["volume_maf"]), 3),
@@ -865,10 +966,29 @@ def _feature(cid, name, kind, lon, lat, spill, H, crest, curve_row, desc, faults
                  qfaults_within_buffer=faults,
                  gravity=json.dumps({g["dest_id"]: g["mode"] for g in desc["gravity"]}),
                  tunnel_exit_lon=desc.get("tunnel_exit_lon"), tunnel_exit_lat=desc.get("tunnel_exit_lat"),
-                 dem="dem_region_90m.tif (3DEP, 90 m)")
+                 dem="dem_region_90m.tif (3DEP, 90 m)",
+                 nominal_height_ft=nominal_h,
+                 active_storage_maf=None if pd.isna(curve_row.get("active_maf", np.nan))
+                 else round(float(curve_row["active_maf"]), 3),
+                 tailwater_ft=None if pd.isna(curve_row.get("tailwater_ft", np.nan))
+                 else round(float(curve_row["tailwater_ft"]), 1))
     if extra:
         props.update(extra)
     return {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]}, "properties": props}
+
+
+B1_DAM = (-111.4844, 36.9375)
+B1_POOL_FT, B1_MOL_FT, B1_MAF, B1_ACRES, B1_REF_FT = 3700.0, 3490.0, 25.16, 161390.0, 1220.0
+
+
+def b1_storage(dem_path=DEM90):
+    """Lake Powell active storage (3,490 -> 3,700 ft) and its ideal energy over the head to Lake Mead
+    (1,220 ft). No bathymetry: power-law hypsometry from V = 25.16 MAF, A = 161,390 ac and depth to the
+    DEM tailwater (F1-11). Tailwater = 90 m DEM min within 270 m of the dam (F1-13)."""
+    win = read_window(dem_path, B1_DAM, 3)
+    tw = tailwater_ft(win.z, win.rc(*B1_DAM))
+    v, e = powerlaw_band(B1_MAF, B1_ACRES, B1_POOL_FT - tw, tw, B1_MOL_FT, B1_POOL_FT, B1_REF_FT)
+    return dict(active_maf=v, storage_gwh=e, tailwater_ft=tw)
 
 
 def build_named_H1(dem_path=DEM90):
@@ -954,24 +1074,29 @@ def run_all(dem_path=DEM90, n_saddles=400, workers=4, verbose=True, saddle_ids=N
         log("H2: no site >= min storage found")
 
     # ---------- B1 Lake Powell baseline
-    pw = dict(dam_height_ft=None, crest_elev_ft=3702.91, area_acres=np.nan, volume_maf=25.16)
-    pw["storage_gwh"] = float(storage_gwh(25.16, 3700.0 - 1220.0))
+    b1 = b1_storage(dem_path)
     pd.DataFrame([dict(dam_height_ft=710, crest_elev_ft=3700.0, area_acres=161390, volume_maf=25.16,
-                       storage_gwh=pw["storage_gwh"],
+                       storage_gwh=b1["storage_gwh"], active_maf=b1["active_maf"], mol_ft=3490.0,
+                       tailwater_ft=b1["tailwater_ft"],
                        note="USGS SIR 2022-5017: 25.16 MAF at 3,702.91 ft NAVD88 (2018); dam height 710 ft "
-                            "(USBR); area ~161,390 ac at full pool (USBR, approx); head to Lake Mead 1,220 ft")]
+                            "(USBR); area ~161,390 ac at full pool (USBR, approx); storage_gwh = active pool "
+                            "3,490-3,700 ft (power-law hypsometry from V, A, depth to tailwater) x head to Lake "
+                            "Mead 1,220 ft; tailwater = 90 m DEM min within 270 m of the dam")]
                  ).to_csv(OUT_DIR / "B1_curve.csv", index=False)
     b1desc = dict(basins_reached=["LAKE_MEAD"], tunnel_km=float("nan"), mol_ft=3490.0, huc2="14", huc4="1407",
                   side="colorado", divide_outlet_ft=np.nan,
                   gravity=gravity_table([dict(lon=-111.4844, lat=36.9375, huc4="1501", group="colorado",
                                               kind="Glen Canyon Dam")], 3490.0, float("nan"), "colorado"))
-    b1row = dict(volume_maf=25.16, area_acres=161390, storage_gwh=pw["storage_gwh"], water_level_ft=3700.0,
-                 storage_gwh_powell=0.0, storage_gwh_gsl=0.0, storage_gwh_net=pw["storage_gwh"] * turbine_eff(),
-                 dam_fill_yd3=np.nan, n_dikes=0)
+    b1_level = float(val(P.get("demand", {}).get("lake_powell_operating_elev_ft", 3600.0)))  # = LAKE_POWELL dest (F1-12)
+    b1row = dict(volume_maf=25.16, area_acres=161390, storage_gwh=b1["storage_gwh"], water_level_ft=b1_level,
+                 storage_gwh_powell=0.0, storage_gwh_gsl=0.0, storage_gwh_net=b1["storage_gwh"] * turbine_eff(),
+                 dam_fill_yd3=np.nan, n_dikes=0, active_maf=b1["active_maf"], tailwater_ft=b1["tailwater_ft"])
     feats.append(_feature("B1", "Lake Powell (Glen Canyon Dam) baseline", "baseline", -111.4844, 36.9375,
                           2990.0, 710, 3700.0, b1row, b1desc, fault_count(-111.4844, 36.9375),
-                          "existing; storage USGS SIR 2022-5017; MOL = min power pool 3,490 ft; storage_gwh uses "
-                          "head to Lake Mead 1,220 ft; Great Basin targets unreachable by gravity (all above)."))
+                          "existing; storage USGS SIR 2022-5017; MOL = min power pool 3,490 ft; storage_gwh = active "
+                          "pool 3,490-3,700 ft x head to Lake Mead 1,220 ft; water_level_ft = operating pool (params "
+                          "demand.lake_powell_operating_elev_ft, same as the LAKE_POWELL destination); Great Basin "
+                          "targets unreachable by gravity (all above)."))
     summ.append(_summary_row(feats[-1], b1desc))
 
     # ---------- discovery along divide
@@ -1062,7 +1187,7 @@ def _km(lon1, lat1, lon2, lat2):
 def _site_feature(cid, name, kind, s, heights, notes):
     cdf = _site_curve_df(s, heights)
     cdf.to_csv(OUT_DIR / f"{cid}_curve.csv", index=False)
-    row = cdf[cdf.dam_height_ft == s["design_H"]].iloc[0]
+    row = cdf[cdf.nominal_height_ft == s["design_H"]].iloc[0]
     dikes = s["res"]["dikes"]
     nt = (f"{notes}; design H = best pre-score among {heights} ft with >= {hub_param('min_storage_maf')} MAF; "
           f"{len(dikes)} saddle dike(s) max {max([d['height_ft'] for d in dikes], default=0):.0f} ft; "
@@ -1098,7 +1223,7 @@ def _search_worker(dem_path, lonlat, sid):
     for j, s in enumerate(sites):
         tmp_id = f"{sid}_{j}"
         cdf = _site_curve_df(s, heights)
-        row = cdf[cdf.dam_height_ft == s["design_H"]].iloc[0]
+        row = cdf[cdf.nominal_height_ft == s["design_H"]].iloc[0]
         dikes = s["res"]["dikes"]
         flat = _existing_lake_flag(s["win"].z, s["res"]["pool"])
         nt = (f"{'EXISTING LAKE SURFACE IN POOL (' + str(flat) + ' ac flat; DEM has no bathymetry, volume below it excluded); ' if flat else ''}"

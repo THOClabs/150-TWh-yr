@@ -37,6 +37,8 @@ from src import hydraulics as hyd
 from src.config import CFS_PER_MAFYR, DATA_PROC, FT, MI, load_params, val
 
 DEM270 = DATA_PROC / "dem_region_270m.tif"
+DEM270_VALLEY = DATA_PROC / "dem_region_270m_valleymin.tif"   # 270 m grid, min of 90 m cells (data_fetch)
+DEM90 = DATA_PROC / "dem_region_90m.tif"
 ROUTES_DIR = DATA_PROC / "routes"
 SUMMARY_CSV = DATA_PROC / "routes_summary.csv"
 
@@ -46,7 +48,8 @@ ROUTING_DEFAULTS = {
     "b_elev_per_ft": 0.003,       # cost multiplier per ft of ground above z_ref (1,000 ft -> x4)
     "intake_radius_km": 10.0,     # ocean cells passable this close to an endpoint
     "step_mi": 0.5,               # profile sampling
-    "profile_min_filter_cells": 3,  # profile ground = min over 3x3 270 m cells (+/-270 m)
+    "profile_min_filter_cells": 3,  # profile ground = cross-track min over +/-(k//2) 270 m cells
+    "refine_buffer_km": 4.0,      # corridor half-width for the 270 m path refinement
     "tunnel_window_mi": 20.0,     # max width of a ridge treated as a tunnel candidate
     "tunnel_min_hump_ft": 100.0,  # min ridge height above envelope to consider a tunnel
     "river_loss_fraction": 0.0,   # PLACEHOLDER natural-channel loss (not modelled)
@@ -92,6 +95,49 @@ def _dem_coarse(dem_path: str, coarsen: int):
     edge = edge[edge > 0]
     ocean = np.isin(lab, edge)
     return zc.astype(np.float64), trc, ocean
+
+
+@lru_cache(maxsize=2)
+def _ocean_full(dem_path: str):
+    """Ocean mask on the full 270 m grid (elev < 0 m connected to the raster edge)."""
+    from scipy import ndimage as ndi
+    z, _ = _dem_full(dem_path)
+    lab, _ = ndi.label(np.nan_to_num(z, nan=-1.0) < 0.0)
+    edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    return np.isin(lab, edge[edge > 0])
+
+
+def _search_dem(dem_path) -> str:
+    """DEM for the least-cost search: the valley-preserving 270 m grid (min of 3DEP 90 m cells; keeps
+    narrow gorges open, F1-14) when routing on the default 270 m DEM and it has been built."""
+    if Path(dem_path) == DEM270 and DEM270_VALLEY.exists():
+        return str(DEM270_VALLEY)
+    return str(dem_path)
+
+
+@lru_cache(maxsize=1)
+def _dem90_full():
+    if not DEM90.exists():
+        return None
+    return _dem_full(str(DEM90))
+
+
+def ground_m_profile(x, y, dem_path=DEM270):
+    """Ground [m] for route profiles: bilinear 3DEP 90 m where available, else the 270 m DEM."""
+    z, tr = _dem_filled(str(dem_path))
+    g = _bilinear(z, tr, x, y)
+    if Path(dem_path) == DEM270 and _dem90_full() is not None:
+        z9, t9 = _dem90_full()
+        c, r = (~t9) @ (np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(y, float)))
+        inside = (r >= 1) & (r < z9.shape[0] - 1) & (c >= 1) & (c < z9.shape[1] - 1)
+        if inside.any():
+            g9 = _bilinear(z9, t9, np.asarray(x, float)[inside] if np.ndim(x) else x,
+                           np.asarray(y, float)[inside] if np.ndim(y) else y)
+            ok = np.isfinite(g9)
+            gi = g[inside]
+            gi[ok] = g9[ok]
+            g[inside] = gi
+    return g
 
 
 _TF = {}
@@ -160,7 +206,12 @@ def cost_surface_from_array(z_m, cell_m, z_ref_ft=None, ocean=None, a_slope=None
     a = _rp("a_slope") if a_slope is None else a_slope
     b = _rp("b_elev_per_ft") if b_elev is None else b_elev
     z = np.asarray(z_m, float)
-    gy, gx = np.gradient(z, cell_m)
+    # slope on the 3x3 local-minimum surface: a conduit follows the floor of a narrow canyon, whose
+    # cells otherwise inherit the wall gradient and look steeper than the plateau (fix round 1, F1-14)
+    from scipy.ndimage import minimum_filter
+    zs = minimum_filter(np.nan_to_num(z, nan=np.nanmax(z) if np.isfinite(z).any() else 0.0), size=3) \
+        if z.ndim == 2 and min(z.shape) >= 3 else z
+    gy, gx = np.gradient(zs, cell_m)
     slope = np.hypot(gx, gy)
     mult = 1.0 + a * slope
     if grade_ft is not None:
@@ -204,7 +255,7 @@ def cost_surface(dem_path=DEM270, z_ref_ft=None, coarsen=None, passable_lonlat=(
     (see module doc) instead of the flat z_ref_ft.
     """
     f = int(_rp("coarsen") if coarsen is None else coarsen)
-    zc, trc, ocean = _dem_coarse(str(dem_path), f)
+    zc, trc, ocean = _dem_coarse(_search_dem(dem_path), f)
     cell = float(trc.a)
     prc = [_rc(trc, *to_xy(lo, la)) for lo, la in passable_lonlat]
     R = int(round(_rp("intake_radius_km") * 1000.0 / cell))
@@ -215,7 +266,9 @@ def cost_surface(dem_path=DEM270, z_ref_ft=None, coarsen=None, passable_lonlat=(
         asc = end_head_ft > start_head_ft
         hp = load_params().get("hydraulics", {})
         tol_up = float(val(hp.get("station_max_lift_ft", 650))) if asc else 0.0
-        band = float(val(hp.get("max_working_pressure_head_ft", 760)))
+        # descending legs: ground far below the grade line is handled by turbines / pressure breaks, so only
+        # ground ABOVE the falling grade line is penalised (fix round 1, F1-14); ascending legs keep the band
+        band = float(val(hp.get("max_working_pressure_head_ft", 760))) if asc else 1.0e6
         grade = (T, tol_up, band)
     return cost_surface_from_array(zc, cell, z_ref_ft, ocean, a_slope, b_elev, prc, R, grade), trc
 
@@ -233,26 +286,127 @@ def _mcp_paths(cost, start_rc, ends_rc):
     return out
 
 
-def _profile(path_rc, tr, start_xy, end_xy, step_mi, z_full, tr_full):
-    """Cell path -> polyline (exact endpoints, simplified) -> samples every step_mi."""
-    from shapely.geometry import LineString
+def _polyline(path_rc, tr, start_xy, end_xy):
+    """Cell path -> xy vertices (cell centres) with exact endpoints."""
     rc = np.asarray(path_rc, float)
     xs, ys = tr @ (rc[:, 1] + 0.5, rc[:, 0] + 0.5)
     pts = np.column_stack([xs, ys])
     if len(pts) > 2:
-        pts = np.vstack([start_xy, pts[1:-1], end_xy])
-    else:
-        pts = np.vstack([start_xy, end_xy])
+        return np.vstack([start_xy, pts[1:-1], end_xy])
+    return np.vstack([start_xy, end_xy])
+
+
+def refine_path(coarse_rc, tr_coarse, start_xy, end_xy, dem_path=DEM270, z_ref_ft=None, grade=None,
+                buffer_km=None, passable_xy=()):
+    """Re-run the least-cost search on the full 270 m DEM inside a corridor of +/-buffer_km around the
+    coarse (1,080 m) path, so the alignment follows narrow canyon floors / real saddles that the coarse
+    polyline cuts across (fix round 1, F1-14). Same cost function as the coarse search.
+
+    grade: None or (start_head_ft, end_head_ft) for the grade-corridor penalty. Returns xy vertices
+    (exact endpoints) or None if the corridor search fails."""
+    from affine import Affine
+    from scipy import ndimage as ndi
+    from skimage.draw import line as draw_line
+    z, tr = _dem_full(_search_dem(dem_path))
+    ocean = _ocean_full(_search_dem(dem_path))
+    B = (_rp("refine_buffer_km") if buffer_km is None else buffer_km) * 1000.0
+    cell = float(tr.a)
+    pl = _polyline(coarse_rc, tr_coarse, start_xy, end_xy)
+    inv = ~tr
+    cc, rr = inv @ (pl[:, 0], pl[:, 1])
+    rr, cc = np.floor(rr).astype(int), np.floor(cc).astype(int)
+    m = int(math.ceil(B / cell)) + 2
+    r0, r1 = max(rr.min() - m, 0), min(rr.max() + m + 1, z.shape[0])
+    c0, c1 = max(cc.min() - m, 0), min(cc.max() + m + 1, z.shape[1])
+    zc = z[r0:r1, c0:c1].astype(np.float64)
+    trc = tr @ Affine.translation(c0, r0)
+    track = np.zeros(zc.shape, bool)
+    for i in range(len(rr) - 1):
+        a, b = draw_line(rr[i] - r0, cc[i] - c0, rr[i + 1] - r0, cc[i + 1] - c0)
+        ok = (a >= 0) & (a < zc.shape[0]) & (b >= 0) & (b < zc.shape[1])
+        track[a[ok], b[ok]] = True
+    near = ndi.distance_transform_edt(~track) * cell <= B
+    s_rc = (int(rr[0] - r0), int(cc[0] - c0))
+    e_rc = (int(rr[-1] - r0), int(cc[-1] - c0))
+    prc = [s_rc, e_rc] + [(int(r - r0), int(c - c0)) for r, c in
+                          (_rc(tr, x, y) for x, y in passable_xy)]
+    R = int(round(_rp("intake_radius_km") * 1000.0 / cell))
+    g = None
+    if grade is not None:
+        T = grade_target(zc.shape, trc, start_xy, grade[0], end_xy, grade[1])
+        hp = load_params().get("hydraulics", {})
+        asc = grade[1] > grade[0]
+        tol_up = float(val(hp.get("station_max_lift_ft", 650))) if asc else 0.0
+        g = (T, tol_up, float(val(hp.get("max_working_pressure_head_ft", 760))) if asc else 1.0e6)
+    cost = cost_surface_from_array(zc, cell, None if g is not None else z_ref_ft, ocean[r0:r1, c0:c1],
+                                   None, None, prc, R, g)
+    cost = np.where(near, cost, np.inf)
+    for p in (s_rc, e_rc):
+        if not (0 <= p[0] < zc.shape[0] and 0 <= p[1] < zc.shape[1]):
+            return None
+        cost[p] = cell if not np.isfinite(cost[p]) else cost[p]
+    path = _mcp_paths(cost, s_rc, [e_rc])[0]
+    if path is None:
+        return None
+    from shapely.geometry import LineString
+    pl = _polyline(path, trc, start_xy, end_xy)
+    return np.asarray(LineString(pl).simplify(0.5 * cell, preserve_topology=False).coords)
+
+
+def cross_track_min(pts, sampler, cell_m, half_cells, smooth=2):
+    """Ground [m] at each vertex = min of the bilinear DEM over offsets of +/-half_cells cells
+    PERPENDICULAR to the local path direction (alignment may shift sideways, e.g. to a saddle on a
+    ridge or to a canyon floor, but not along the path; F2-18). half_cells = 0 -> ground on the path."""
+    pts = np.asarray(pts, float)
+    g0 = sampler(pts[:, 0], pts[:, 1])
+    if half_cells <= 0 or len(pts) < 2:
+        return g0
+    n = len(pts)
+    i = np.arange(n)
+    d = pts[np.minimum(i + smooth, n - 1)] - pts[np.maximum(i - smooth, 0)]
+    L = np.hypot(d[:, 0], d[:, 1])
+    L[L == 0] = 1.0
+    nx, ny = -d[:, 1] / L, d[:, 0] / L
+    out = g0.copy()
+    for o in np.arange(-half_cells, half_cells + 1e-9, 1.0 / 6.0):   # 45 m steps for 270 m cells
+        if abs(o) < 1e-9:
+            continue
+        out = np.minimum(out, sampler(pts[:, 0] + o * cell_m * nx, pts[:, 1] + o * cell_m * ny))
+    return out
+
+
+def _profile_pts(pts, step_mi, sampler, cell_m, half_cells, dens_m=45.0):
+    """Vertices -> samples every step_mi. The path is densified to dens_m; ground there = cross-track min
+    (+/- half_cells x cell_m, perpendicular only). Ground at a sample = MAX of that over the path within
+    +/- step/2 (no summit is skipped between samples; F2-18). Returns chain_mi, x, y, ground_ft."""
+    from shapely.geometry import LineString
+    pts = np.asarray(pts, float)
+    seg = np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1]))
+    pts = pts[np.concatenate([[True], seg > 0])]
+    if len(pts) < 2:
+        return np.zeros(1), pts[:, 0], pts[:, 1], sampler(pts[:, 0], pts[:, 1]) / FT
     line = LineString(pts)
-    line = line.simplify(0.5 * abs(tr.a), preserve_topology=False)
     L = line.length
-    if L <= 0:
-        return np.zeros(1), np.array([start_xy[0]]), np.array([start_xy[1]]), np.array([0.0])
+    nd = max(2, int(math.ceil(L / dens_m)) + 1)
+    dd = np.linspace(0.0, L, nd)
+    dp = np.array([line.interpolate(v).coords[0] for v in dd])
+    sm = max(1, int(round(2 * cell_m / (L / (nd - 1)))))     # direction from +/- 2 cells along the path
+    gd = cross_track_min(dp, sampler, cell_m, half_cells, smooth=sm)
     n = max(1, int(math.ceil(L / (step_mi * MI))))
     d = np.linspace(0.0, L, n + 1)
     p = np.array([line.interpolate(v).coords[0] for v in d])
-    g = _bilinear(z_full, tr_full, p[:, 0], p[:, 1]) / FT
-    return d / MI, p[:, 0], p[:, 1], g
+    h = 0.5 * (d[1] - d[0])
+    lo = np.searchsorted(dd, d - h, side="left")
+    hi = np.searchsorted(dd, d + h, side="right")
+    g = np.array([gd[a:max(b, a + 1)].max() if a < len(gd) else gd[-1] for a, b in zip(lo, hi)])
+    return d / MI, p[:, 0], p[:, 1], g / FT
+
+
+def _profile(path_rc, tr, start_xy, end_xy, step_mi, z_full, tr_full, half_cells=None):
+    """Cell path (on grid tr) -> samples every step_mi on (z_full, tr_full) (see _profile_pts)."""
+    hc = int(_rp("profile_min_filter_cells")) // 2 if half_cells is None else half_cells
+    return _profile_pts(_polyline(path_rc, tr, start_xy, end_xy), step_mi,
+                        lambda x, y: _bilinear(z_full, tr_full, x, y), abs(float(tr_full.a)), hc)
 
 
 def _route_df(chain, x, y, g, tunnel=None):
@@ -276,6 +430,7 @@ def _econ():
             "pump_mw": float(val(c.get("pump_station_usd_per_mw", 2.5e6))),
             "turb_mw": float(val(c.get("turbine_usd_per_mw", 2.0e6))),
             "tun_mi": float(val(hp.get("tunnel", {}).get("cost_per_mi_usd_mid", 250e6))),
+            "peak": float(val(c.get("peaking_factor", 1.1))),
             "eff_p": float(val(hp.get("pump_wire_to_water_eff", 0.82))),
             "eff_t": float(val(hp.get("turbine_eff", 0.85)))}
 
@@ -333,7 +488,7 @@ def flag_tunnels(chainage_mi, ground_ft, q_cfs=CFS_PER_MAFYR, power_usd_kwh=None
         kwh = hyd.pump_kwh_per_af(h) - hyd.turbine_kwh_per_af(h)
         surf = (afy * kwh * price
                 + (E["pump_mw"] * hyd.mw_at(q_cfs, h) / E["eff_p"]
-                   + E["turb_mw"] * hyd.mw_at(q_cfs, h) * E["eff_t"]) * E["ann"])
+                   + E["turb_mw"] * hyd.mw_at(q_cfs, h) * E["eff_t"]) * E["peak"] * E["ann"])
         tun = E["tun_mi"] * L * n_bores * E["ann"]
         use = tun < surf
         if use:
@@ -364,13 +519,16 @@ def _routes_from(start_lonlat, ends_lonlat, dem_path=DEM270, z_ref_ft=None, q_cf
                  end_head_ft=None):
     step = _rp("step_mi") if step_mi is None else step_mi
     f = int(_rp("coarsen") if coarsen is None else coarsen)
-    zf, trf = _dem_profile(str(dem_path), int(_rp("profile_min_filter_cells")))
+    zf, trf = _dem_filled(str(dem_path))
+    hc = int(_rp("profile_min_filter_cells")) // 2
     sxy = np.array(to_xy(*start_lonlat))
     exy = [np.array(to_xy(*e)) for e in ends_lonlat]
     if z_ref_ft is None:
         zs = ground_ft_at([sxy[0]] + [p[0] for p in exy], [sxy[1]] + [p[1] for p in exy], dem_path)
         z_ref_ft = float(np.max(zs))
+    grade = None
     if start_head_ft is not None and end_head_ft is not None and len(ends_lonlat) == 1:
+        grade = (start_head_ft, end_head_ft)
         cost, tr = cost_surface(dem_path, None, f, [start_lonlat] + list(ends_lonlat),
                                 start_lonlat=tuple(start_lonlat), start_head_ft=start_head_ft,
                                 end_lonlat=tuple(ends_lonlat[0]), end_head_ft=end_head_ft)
@@ -389,7 +547,10 @@ def _routes_from(start_lonlat, ends_lonlat, dem_path=DEM270, z_ref_ft=None, q_cf
         if p is None:
             out.append(None)
             continue
-        ch, x, y, g = _profile(p, tr, sxy, e, step, zf, trf)
+        fine = refine_path(p, tr, sxy, e, dem_path, z_ref_ft=z_ref_ft, grade=grade)
+        pts = fine if fine is not None else _polyline(p, tr, sxy, e)
+        ch, x, y, g = _profile_pts(pts, step, lambda xx, yy: ground_m_profile(xx, yy, dem_path),
+                                   abs(float(trf.a)), hc)
         t, _ = flag_tunnels(ch, g, q, power_usd_kwh)
         out.append(_route_df(ch, x, y, g, t))
     return out
@@ -427,10 +588,31 @@ def size_route(route: pd.DataFrame, q_cfs: float, start_head_ft: float, end_head
     x = route["chainage_mi"].to_numpy(float)
     g = route["ground_ft"].to_numpy(float)
     t, dec = flag_tunnels(x, g, qc, price)
-    route = route.copy()
-    route["tunnel"] = t
     r = hyd.size_conduit(x, g, qc, price, start_head_ft=start_head_ft, end_head_ft=end_head_ft,
                          tunnel=t)
+    # prune: drop each ridge-heuristic tunnel that the full sizing (same annual-cost model as the LCOW)
+    # does not pay for at this price, so the design sized at p is the cheapest at p (fix round 1, F3-23)
+    pruned = False
+    for dd in sorted((d for d in dec if d["tunnel"]), key=lambda d: d["tunnel_usd_yr"], reverse=True):
+        b0 = r["best"]
+        if b0 is None or b0.get("kind") == "canal":
+            break
+        t2 = t.copy()
+        t2[dd["i0"]:dd["i1"] + 1] = 0
+        # quick test at the current pipe size; full re-size once at the end if anything was dropped
+        r2 = hyd.size_conduit(x, g, qc, price, start_head_ft=start_head_ft, end_head_ft=end_head_ft, tunnel=t2,
+                              diameters=[b0["d_in"]], n_pipes_options=[int(b0["n_pipes"])], refine_top=1,
+                              include_canal=False)
+        b2 = r2["best"]
+        if b2 is not None and (bool(b2["feasible"]) >= bool(b0["feasible"])) and \
+                b2["annual_cost_usd"] < b0["annual_cost_usd"]:
+            t, r, pruned = t2, r2, True
+            dd["tunnel"] = False
+            dd["pruned"] = True
+    if pruned:
+        r = hyd.size_conduit(x, g, qc, price, start_head_ft=start_head_ft, end_head_ft=end_head_ft, tunnel=t)
+    route = route.copy()
+    route["tunnel"] = t
     b = r["best"]
     tunnel_mi = float(b.get("tunnel_mi", 0.0) or 0.0) if b else 0.0
     kind = b["kind"] if b else "none"
@@ -461,8 +643,8 @@ def river_row(hub: dict, dest_id: str, dest_elev_ft: float, mode: str, maf_yr: f
               dem_path=DEM270) -> dict:
     """Natural-channel delivery: zero conveyance capex; turbine at the hub outlet only.
 
-    Head = hub water level - ground at the outlet (dam toe for 'main dam outlet', tunnel exit
-    for 'tunnel exit' / 'pool spans divide'). Downstream existing powerplants not credited.
+    Head = hub water level - tailwater for 'main dam outlet' (river level just below the dam, B
+    tailwater_ft; F1-13), or ground at the tunnel exit for 'tunnel exit' / 'pool spans divide'. Downstream existing powerplants not credited.
     capex_usd = outlet powerhouse only (turbine $/MW x MW x (1+soft)).
     """
     E = _econ()
@@ -470,7 +652,9 @@ def river_row(hub: dict, dest_id: str, dest_elev_ft: float, mode: str, maf_yr: f
     lo, la = ((hub["tunnel_exit_lon"], hub["tunnel_exit_lat"]) if use_exit
               else (hub["lon"], hub["lat"]))
     level = float(hub["water_level_ft"])
-    if not use_exit and pd.notna(hub.get("spill_elev_ft")):
+    if not use_exit and pd.notna(hub.get("tailwater_ft")):
+        outlet, how = float(hub["tailwater_ft"]), "tailwater below dam (B tailwater_ft, 90 m DEM)"
+    elif not use_exit and pd.notna(hub.get("spill_elev_ft")):
         outlet, how = float(hub["spill_elev_ft"]), "dam base (B spill_elev_ft)"
     else:
         outlet, how = np.nan, ""
@@ -507,7 +691,8 @@ def river_row(hub: dict, dest_id: str, dest_elev_ft: float, mode: str, maf_yr: f
 RIVER_MAP = {"to_LAKE_POWELL": "LAKE_POWELL", "to_LAKE_MEAD": "LAKE_MEAD",
              "to_GREAT_SALT_LAKE": "GREAT_SALT_LAKE", "to_UTAH_LAKE": "UTAH_LAKE",
              "to_SEVIER_LAKE": "NEVADA_LAKE_SEVIER", "to_CARSON_SINK": "NEVADA_LAKE_CARSON"}
-UTAH_LAKE_ELEV_FT = 4489.0   # Utah Lake compromise elevation (ft, Utah DWR); not a D destination
+UTAH_LAKE_ELEV_FT = float(val((load_params().get("destinations_extra") or {}).get(
+    "utah_lake_elev_ft", 4489.0)))   # Utah Lake compromise elevation (ft, Utah DWR); not a D destination
 
 
 def load_inputs():
@@ -571,9 +756,14 @@ def route_all(sources=None, hubs=None, destinations=None, power_usd_kwh=None, wr
         level = float(h.get("water_level_ft", np.nan))
         if not np.isfinite(level):
             level = float(h["crest_elev_ft"])
-        ends = src_ll + dst_ll
-        rts = _routes_from((h["lon"], h["lat"]), ends, dem_path, z_ref_ft=level, q_cfs=q_hub,
+        # source legs: one multi-end search (flat z_ref = hub level); hub->destination legs: one search per
+        # leg with the grade corridor hub level -> destination level (fix round 1, F1-14)
+        rts = _routes_from((h["lon"], h["lat"]), src_ll, dem_path, z_ref_ft=level, q_cfs=q_hub,
                            power_usd_kwh=price)
+        for _, d in dest.iterrows():
+            rts += _routes_from((h["lon"], h["lat"]), [(d["lon"], d["lat"])], dem_path,
+                                q_cfs=float(d["maf_yr"]) * CFS_PER_MAFYR, power_usd_kwh=price,
+                                start_head_ft=level, end_head_ft=float(d["elev_ft"]))
         for k, s in sources.iterrows():
             r = rts[k]
             r = reverse_route(r) if r is not None else None
@@ -633,5 +823,37 @@ def route_all(sources=None, hubs=None, destinations=None, power_usd_kwh=None, wr
     return df
 
 
+def _resize_one(args):
+    from src.config import ROOT
+    route_file, q, s_ft, e_ft, price = args
+    prof = pd.read_csv(ROOT / route_file)
+    s = size_route(prof, q, s_ft, e_ft, price)
+    s["route"][["chainage_mi", "lon", "lat", "ground_ft", "tunnel"]].to_csv(ROOT / route_file, index=False)
+    return s["row"], len(s["tunnels"]), sum(d["tunnel"] for d in s["tunnels"])
+
+
+def resize_summary(power_usd_kwh=None, verbose=True, workers=4) -> pd.DataFrame:
+    """Re-size every pipe/canal row of routes_summary.csv from its saved route profile with the current
+    size_route (no re-routing). Rewrites routes_summary.csv and the route files' tunnel flags."""
+    from concurrent.futures import ProcessPoolExecutor
+    df = pd.read_csv(SUMMARY_CSV)
+    price = _rp("power_usd_kwh") if power_usd_kwh is None else power_usd_kwh
+    idx = [i for i, r in df.iterrows() if r["design"] in ("pipe", "mixed", "canal") and isinstance(r["route_file"], str)]
+    jobs = [(df.at[i, "route_file"], float(df.at[i, "q_cfs"]), float(df.at[i, "start_ft"]), float(df.at[i, "end_ft"]),
+             price) for i in idx]
+    with ProcessPoolExecutor(workers) as ex:
+        for n, (i, (row, nc, nt)) in enumerate(zip(idx, ex.map(_resize_one, jobs))):
+            for k, v in row.items():
+                df.at[i, k] = v
+            note = str(df.at[i, "note"]).split(" ridges considered")[0]
+            df.at[i, "note"] = (note + f" ridges considered {nc}, tunnelled {nt}").strip()
+            if verbose and n % 25 == 0:
+                print(f"resized {n}/{len(idx)}", flush=True)
+    df = df[SUMMARY_COLS]
+    df.to_csv(SUMMARY_CSV, index=False, float_format="%.6g")
+    return df
+
+
 if __name__ == "__main__":
-    route_all()
+    import sys
+    resize_summary() if "--resize-only" in sys.argv else route_all()

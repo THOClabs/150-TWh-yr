@@ -12,3 +12,4 @@ data/raw/cache/
 data/processed/**/*.tif
 !data/raw/.gitkeep
 data/raw/qfaults/*.geojson
+outputs/cache/

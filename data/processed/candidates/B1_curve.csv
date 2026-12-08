@@ -1,2 +1,2 @@
-dam_height_ft,crest_elev_ft,area_acres,volume_maf,storage_gwh,note
-710,3700.0,161390,25.16,63869.364480000004,"USGS SIR 2022-5017: 25.16 MAF at 3,702.91 ft NAVD88 (2018); dam height 710 ft (USBR); area ~161,390 ac at full pool (USBR, approx); head to Lake Mead 1,220 ft"
+dam_height_ft,crest_elev_ft,area_acres,volume_maf,storage_gwh,active_maf,mol_ft,tailwater_ft,note
+710,3700.0,161390,25.16,50299.02857521952,20.514972356977342,3490.0,3141.3581427626723,"USGS SIR 2022-5017: 25.16 MAF at 3,702.91 ft NAVD88 (2018); dam height 710 ft (USBR); area ~161,390 ac at full pool (USBR, approx); storage_gwh = active pool 3,490-3,700 ft (power-law hypsometry from V, A, depth to tailwater) x head to Lake Mead 1,220 ft; tailwater = 90 m DEM min within 270 m of the dam"

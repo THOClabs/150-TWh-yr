@@ -72,7 +72,7 @@ def default_caps() -> dict:
         "dh_ft": 1.0,              # DP head grid
         "station_penalty_ft": 5.0,  # lift-equivalent tie-breaker per station
         "turbine_penalty_ft": 5.0,  # tie-breaker per in-line turbine
-        "min_turbine_drop_ft": 30.0,  # smaller drops = pressure-break valve, no recovery
+        "min_turbine_drop_ft": float(_hyd("min_recoverable_turbine_drop_ft", 30.0)),  # smaller drops = pressure-break valve, no recovery
         "terminal_turbine": True,
         "method": "dp",            # 'dp' | 'greedy'
     }
@@ -468,7 +468,7 @@ def _canal_option(x, g, q_cfs, start_head, end_head, tol_ft):
 
 def size_conduit(chainage_mi, ground_ft, q_cfs, power_usd_kwh, start_head_ft=None, end_head_ft=None,
                  tunnel=None, cost_level="mid", diameters=None, n_pipes_options=None, caps=None,
-                 refine_top=3, include_canal=True, canal_tol_ft=50.0) -> dict:
+                 refine_top=3, include_canal=True, canal_tol_ft=None) -> dict:
     """Choose conduit (pipe d_in x n_pipes, or canal) minimising annual cost.
 
     annual = (capex_base * (1 + soft)) * (CRF(r, life) + O&M fraction) + AF/yr * net kWh/AF * price
@@ -491,9 +491,12 @@ def size_conduit(chainage_mi, ground_ft, q_cfs, power_usd_kwh, start_head_ft=Non
     soft = float(_cost("soft_cost_adder", "value", 0.4))
     crf = _crf(float(_cost("discount_rate", "value", 0.05)), float(_cost("life_years", "value", 50)))
     om = float(_cost("om_fraction_capex_conveyance", "value", 0.01))
+    peak = float(_cost("peaking_factor", "value", 1.1))
     tp = hp.get("tunnel", {})
     tun_unit = float(val(tp.get("cost_per_mi_usd_mid", 250e6)))
     afy = af_per_yr(q_cfs)
+    if canal_tol_ft is None:
+        canal_tol_ft = float(val((hp.get("canal") or {}).get("grade_tolerance_ft", 50.0)))
 
     # tunnel length (segments inside flagged runs, same rule as _prepare_profile)
     _, _, _, seg_tun = _prepare_profile(x, g, t, 1e9)
@@ -509,8 +512,8 @@ def size_conduit(chainage_mi, ground_ft, q_cfs, power_usd_kwh, start_head_ft=Non
         r = place_stations(x, g, q_cfs, d, n, start, end_head_ft, caps=cc, tunnel=t)
         cap_pipe = pipe_unit * d * pipe_mi * _FT_PER_MI * n
         cap_tun = tun_unit * tunnel_mi * n_bores
-        cap_pump = pump_unit * r["pump_mw"]
-        cap_turb = turb_unit * r["turbine_mw"]
+        cap_pump = pump_unit * r["pump_mw"] * peak    # installed = avg x peaking factor, as energy_cost (F3-23)
+        cap_turb = turb_unit * r["turbine_mw"] * peak
         base = cap_pipe + cap_tun + cap_pump + cap_turb
         total = base * (1 + soft)
         net_kwh = r["pump_kwh_per_af"] - r["turbine_kwh_per_af"]
@@ -579,8 +582,8 @@ def wave_speed_fps(d_in: float, wall_in: float, e_pipe_pa: float = 207e9, k_wate
 
 
 def surge_check(q_cfs: float, d_in: float, n_pipes: int = 1, length_mi: float = 10.0,
-                working_head_ft: float | None = None, wave_speed: float = 3200.0,
-                closure_time_s: float | None = None, limit_factor: float = 1.5) -> dict:
+                working_head_ft: float | None = None, wave_speed: float | None = None,
+                closure_time_s: float | None = None, limit_factor: float | None = None) -> dict:
     """Joukowsky surge for full flow stoppage in one reach.
 
     wave_speed [ft/s]: default 3,200 ft/s, mid of the 3,000–3,500 ft/s range for thick-walled /
@@ -588,6 +591,11 @@ def surge_check(q_cfs: float, d_in: float, n_pipes: int = 1, length_mi: float = 
     working_head_ft default = params max_working_pressure_head_ft. Limit = limit_factor * working cap.
     Closure slower than 2L/a: Michaud ΔH = 2 L V / (g Tc).
     """
+    sp = _P().get("hydraulics", {}).get("surge", {}) or {}
+    if wave_speed is None:
+        wave_speed = float(val(sp.get("wave_speed_fps", 3200.0)))
+    if limit_factor is None:
+        limit_factor = float(val(sp.get("limit_factor", 1.5)))
     g = _g_ft()
     hcap = float(_hyd("max_working_pressure_head_ft", 760.0))
     work = hcap if working_head_ft is None else float(working_head_ft)
