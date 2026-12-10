@@ -1,4 +1,4 @@
-> **ARCHIVED 2026-12-10.** Study complete through report; 7 report-consistency FAILs left open (see Status below). Tag `archive-2026-12-10`.
+> **ARCHIVED 2026-12-10.** Study complete through report; 7 report-consistency FAILs left open (see Status below). Archive branch: `claude/eloquent-dirac-nzal5p`.
 
 # Western Water Hub
 
