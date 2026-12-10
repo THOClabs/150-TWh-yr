@@ -167,7 +167,8 @@ scoring:
     storage_gwh: 0.10
     tunnel_km: 0.08
     max_dam_height_ft: 0.05
-    seismic: 0.07
+    seismic: 0.035              # Qfault km within seismic.fault_buffer_km of dam + hub tunnel (B2: no dam -> 0, measured)
+    seismic_conveyance: 0.035   # Qfault features crossed by all routed conduit centrelines, every scenario incl. B2 (F4-25: was seismic 0.07, hub-only)
 
 regions:
   search_bbox_lonlat: [-121.0, 24.5, -103.0, 42.5]   # interior West + Gulf of California / Baja / SoCal coasts for source routing

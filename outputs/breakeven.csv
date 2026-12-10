@@ -1,4 +1,4 @@
 comparison,which_hub,variable,units,breakeven_value,search_lo,search_hi,base_value,hub_usd_per_af_at_base,b2_usd_per_af_at_base,explanation
-H2 vs B2,top-ranked hub,power_usd_kwh,USD/kWh,,0.0,0.2,0.03,3986.71449036154,3354.94281670572,"no crossing in [0, 0.2]: hub - B2 = +507 USD/AF at low end, +1429 at high end (hub more expensive)"
-H2 vs B2,top-ranked hub,desal.kwh_per_af,kWh/AF,,500.0,6000.0,3000.0,3986.71449036154,3354.94281670572,"no crossing in [500, 6000]: hub - B2 = +631 USD/AF at low end, +632 at high end (hub more expensive)"
-H2 vs B2,top-ranked hub,hydraulics.tunnel.cost_per_mi_usd_mid,USD/mi per bore,,0.0,2000000000.0,250000000.0,3986.71449036154,3354.94281670572,"no crossing in [0, 2e+09]: hub - B2 = +639 USD/AF at low end, +583 at high end (hub more expensive)"
+H2 vs B2,top-ranked hub,power_usd_kwh,USD/kWh,,0.0,0.2,0.03,3984.9121379636354,3354.94281670572,"no crossing in [0, 0.2]: hub - B2 = +507 USD/AF at low end, +1429 at high end (hub more expensive)"
+H2 vs B2,top-ranked hub,desal.kwh_per_af,kWh/AF,,500.0,6000.0,3000.0,3984.9121379636354,3354.94281670572,"no crossing in [500, 6000]: hub - B2 = +630 USD/AF at low end, +630 at high end (hub more expensive)"
+H2 vs B2,top-ranked hub,hydraulics.tunnel.cost_per_mi_usd_mid,USD/mi per bore,,0.0,2000000000.0,250000000.0,3984.9121379636354,3354.94281670572,"no crossing in [0, 2e+09]: hub - B2 = +637 USD/AF at low end, +581 at high end (hub more expensive)"

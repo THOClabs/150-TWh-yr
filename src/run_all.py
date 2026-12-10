@@ -141,6 +141,30 @@ def seismic_exposure(I: Inputs, hub_id: str, with_tunnel: bool) -> dict:
     return {"qfault_count": int(len(hit)), "qfault_km": km}
 
 
+def conveyance_fault_crossings(I: Inputs, scen: dict) -> int:
+    """Qfault features (faults.geojson) crossed by the centrelines of all routed conduit legs of `scen`
+    (source->hub, hub->destination, or B2 coast->destination; each distinct route_file counted once, river
+    legs have no route_file and are not counted). Like-for-like across hub and no-hub scenarios
+    (F4-25). Counts are features, not distinct faults (Qfault traces are segmented); no Mexican data."""
+    import geopandas as gpd
+    from shapely.geometry import LineString
+    rows = [s["route"] for s in scen.get("source_routes") or []] + [d["route"] for d in scen["deliveries"]]
+    files = sorted({r["route_file"] for r in rows if isinstance(r.get("route_file"), str)})
+    if not files:
+        return 0
+    if not hasattr(I, "_faults_a"):
+        I._faults_a = I.faults.to_crs(_P()["crs"]["analysis"])
+        I._xing_cache = {}
+    n = 0
+    for rf in files:
+        if rf not in I._xing_cache:
+            p = pd.read_csv(ROOT / rf)
+            g = gpd.GeoSeries([LineString(zip(p.lon, p.lat))], crs="EPSG:4326").to_crs(_P()["crs"]["analysis"]).iloc[0]
+            I._xing_cache[rf] = int(I._faults_a.intersects(g).sum())
+        n += I._xing_cache[rf]
+    return n
+
+
 def hub_dict(I: Inputs, hub_id: str, tunnel_used: bool, tunnel_q_cfs: float) -> dict:
     c = I.cand.loc[hub_id]
     e, how = hub_net_evap_ft(I, hub_id)
@@ -537,6 +561,14 @@ def metrics(designs: dict, coastal: dict) -> dict:
         u, k = usd_env(designs, p)
         row[f"usd_per_af_{pkey(p)}"] = u
         row[f"design_used_{pkey(p)}"] = k
+        # physical metrics of the design used at this price (F4-19: pair $/AF with its own design)
+        d = designs[k]
+        de, dc, dh = ec.scenario_energy(d), ec.scenario_capex(d), d.get("hub") or {}
+        row[f"net_gw_{pkey(p)}"] = de["net_gw"]
+        row[f"net_kwh_per_af_{pkey(p)}"] = de["net_kwh_per_af"]
+        row[f"capex_total_busd_{pkey(p)}"] = dc["total_usd"] / 1e9
+        row[f"tunnel_km_{pkey(p)}"] = tunnel_km(d)
+        row[f"seismic_qfault_km_{pkey(p)}"] = dh.get("seismic", 0.0)
     # coastal (identical in all scenarios) and totals
     cen = ec.scenario_energy(coastal)
     row["coastal_maf_yr"] = cen["delivered_af"] / 1e6
@@ -558,6 +590,7 @@ RENAME_UNITS = {
     "gravity_fraction": "gravity_fraction_share", "pure_gravity_fraction": "pure_gravity_fraction_share",
     "net_kwh_per_af": "net_kwh_per_af", "storage_gwh": "storage_gwh", "tunnel_km": "tunnel_km",
     "max_dam_height_ft": "max_new_dam_height_ft", "seismic": "seismic_qfault_km",
+    "seismic_conveyance": "seismic_conveyance_qfault_n",
     "net_gw": "net_gw", "hub_name": "hub_name", "has_hub": "has_hub", "qfault_count": "qfault_count_n",
     "dam_height_ft_structure": "dam_height_ft_structure",
 }
@@ -854,6 +887,7 @@ def main(out_dir: Path | str | None = None, resize: bool = True, verbose: bool =
     rows = []
     for sid in SCEN_ORDER:
         r = metrics(designs[sid], coastal)
+        r["seismic_conveyance"] = conveyance_fault_crossings(I, base_design(designs[sid]))
         lm = metrics(lake_designs[sid], coastal)
         r["plus_lake_maf_yr"] = lake["maf_yr"]
         r["plus_lake_area_sqmi"] = lake["area_sqmi"]
@@ -957,7 +991,7 @@ def write_notes(path: Path, sc: pd.DataFrame, top: str, cheapest: str, be: pd.Da
           "- Hub->destination: cheapest of pipeline (re-sized) and river options per destination by effective $/AF. UTAH_LAKE river rows ignored (not a D destination).",
           "- Hub tunnel (B tunnel_km_est) charged only if a selected river leg leaves through B's tunnel exit; bores sized on that leg's flow. 'pool spans divide' (D3) has no tunnel.",
           "- Existing dams (B1 Glen Canyon, H1 Soldier Creek, no raise): dam fill cost 0 and new dam height 0 (constructability); structural height reported in dam_height_ft_structure.",
-          "- Seismic = Qfault km (and count) within seismic.fault_buffer_km of the dam point + hub tunnel line (if used). B2 = 0 (no dam; E convention). No Mexican fault data.",
+          "- Seismic is scored as two criteria (F4-25, like-for-like): `seismic` = Qfault km within seismic.fault_buffer_km of the dam point + hub tunnel line (if used); B2 has no dam, so 0 is a measured value, not a convention. `seismic_conveyance` = Qfault features crossed by the centrelines of all routed conduit legs (every scenario, B2 included; river legs not counted). No Mexican fault data.",
           f"- +lake variant: Carson Sink {lake['area_sqmi']:.0f} sq mi (avg {lake['avg_depth_ft']:.0f} ft): {lake['steady_maf_yr']:.2f} MAF/yr steady + {lake['fill_maf']:.1f} MAF / {lake['fill_years']:.0f} yr = {lake['maf_yr']:.2f} MAF/yr (fill-period flow; conduits sized for it). Not in base rank.",
           "- Hybrid: per destination, direct B2 leg if its $/AF (leg + desal) < hub path (leg + desal + source leg $/AF); hub source leg re-sized for the remaining flow. Report only.",
           "- AZ groundwater (1.0) and Colorado gap (2.5) both kept (D flagged possible double count); covered by demand low/high sensitivity.",
@@ -970,7 +1004,7 @@ def write_notes(path: Path, sc: pd.DataFrame, top: str, cheapest: str, be: pd.Da
           "- Storage value uses PLACEHOLDER spread/cycles/CF and excludes added generator cost.",
           "- Dam crest width conflict: B used 40 ft (fills used), E fallback 30 ft (unused now).",
           "- First fill of hub storage (storage_maf) not in $/AF.",
-          "- No-hub seismic = 0 although B2 pipelines cross faults (pipelines not scored for seismic in any scenario).",
+          "- Conveyance fault crossings count Qfault features (segmented traces), not distinct faults or slip rates; Mexican legs (B2 GC_KINO) have no fault data, so B2 is under-counted.",
           ]
     path.write_text("\n".join(L) + "\n")
 

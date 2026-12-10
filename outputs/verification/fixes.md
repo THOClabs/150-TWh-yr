@@ -52,3 +52,39 @@ Effect on the ranking (hub_ranking.csv; score, then $/AF at 0.01/0.03/0.06 $/kWh
   - Old D5 (-112.040, 37.788) is now D4.
   - New D5 is at -115.173, 39.150 (10.1 MAF, 22,795 GWh).
 - H2 moved to -112.4427, 37.6294.
+
+## Fix round 2
+
+Scope: 4 FAIL findings (F1-14, F3-07, F3-14, F3-23) from the round-1 recheck. All 4 are fixed in code. None was judged a verifier error. F1-14 has a residual against the verifier's 1,218 ft figure; see that row.
+
+Regeneration chain: `python -m src.demand` (6 s), then `python -m src.routing` (full, 30 min), then `python -m src.run_all` (about 60 min, cold sizing cache).
+Tests: `python -m pytest -q -p no:cacheprovider` gives 106 passed. New regression tests are in tests/test_fix_round2.py.
+params.yaml: one new knob, `routing.descend_relief_window_km` = 10 km.
+
+| id | fix (file:function) | before → after |
+|---|---|---|
+| F1-14 | **Change:** `src/routing.py:cost_surface_from_array` takes an optional 4th `grade_ft` element (relief window). On descending hub→destination legs, ground above the lowest ground within a 10 km window is penalised at `b_elev_per_ft`. This applies in both the coarse search (`cost_surface`) and the 270 m refinement (`refine_path`). `_relief_cells` reads the window. `best_hub_dest_route` (called from `route_all`) routes each descending leg with and without the relief term, sizes both with `size_route`, and keeps the one that is feasible with the lower $/AF. **Root cause:** round 1 penalised only ground above the falling grade line. The Lake Mead canyon-reach ridge (2,505 ft) and the Black Mountains (2,430 ft) lie below that line, so only slope was charged. A conduit that has already turbined its pressure away must pump back over such a ridge. | **B1→CAP_PHOENIX_TUCSON** (routing price $0.03/kWh): lift 2,804 → 1,355 ft. Turbine drop 2,020 → 333 ft. Net 1,747 → 1,405 kWh/AF. Length 609 → 654 mi. Friction 3,280 → 3,518 ft. **Alignment:** the leg now follows Lake Mead (Gregg, Virgin and Boulder basins) to Black Canyon. Maximum ground between mi 265 and 350 is 1,308 ft, beside Hoover Dam at mi 346. It was 2,505 ft at mi 281 and 2,430 ft at mi 324. **Residual vs the verifier's 1,218 ft (±100):** +137 ft. The verifier clipped the old 609 mi alignment to its minimax passes. Reaching those passes means following the lake, which is 45 mi longer. 45 mi × 5.4 ft/mi friction ≈ 240 ft. The new alignment has no forced climb above the Hoover crest + 76 ft. **Result is insensitive to the window:** 5 km gives 1,355 ft and 20 km gives 1,359 ft. **Other hub→dest legs (pipe and mixed, 69 total):** 20 get cheaper (for example H2→NEVADA_LAKE_CARSON lift 5,511 → 1,559 ft, D1→CAP 7,173 → 2,939 ft) and 0 get dearer. **Scenario B1:** net 79.98 → 79.64 TWh/yr. |
+| F3-07 | `src/demand.py:basin_hypsometry`: `min_ground_ft` is now the floor of the flooded body under the same ≥1 sq mi pit rule that `basin_lake` uses for the bed. It is the n1-th lowest flooded cell, with n1 = ceil(1 sq mi / cell area) = 36 cells at 270 m, tracked with a max-heap in flood order. It was the raw single-cell minimum. | max_depth_ft for non-standalone rows: gsl_desert 500–2,000 sq mi 453.8 → 146.4 ft; gsl_desert 5,000 609.3 → 174.9; sevier 1,000/2,000 624.9 → 459.8; sevier 5,000 820.8 → 529.8; carson 5,000 619.9 → 440.6. All equal the verifier's robust values. avg_depth ≤ max_depth holds in 12/12 rows. |
+| F3-14 | `src/run_all.py:prior_conclusions` claim (3): the label is formatted from `HALITE_SAT_MG_L/1000`. The old string slice `HALITE_COLS[i][14:-4]` cut off a digit. | '(31-33 g/L)' → '(317-330 g/L)'. Years unchanged at 101–105 yr. |
+| F3-23 | `src/run_all.py:Sizer.__call__`: multi-start. Each leg is sized at every params price and the candidate with the lowest `leg_annual_usd` at the design price is kept, so the candidate set no longer depends on price. The cache key now includes an md5 of the route profile, so a re-routed leg cannot reuse a stale sizing. `build_hub`: when a river leg needs the hub tunnel, it also builds the topology with those legs replaced by their best conduit and keeps whichever has the lower full `energy_cost.usd_per_af`. This charges the shared hub-tunnel capex that the greedy per-destination choice left out. `cross_topologies` (in `build_all`, for hub scenarios and +lake variants) rebuilds each price's design with the other prices' delivery topologies (`force=`) and keeps the cheapest. **Verifier's diagnosis was right:** the cause was topology (the tunnel), not the diameter search, plus the discrete size_route heuristic for D5. | Design sized at p03 is cheapest at p03: 7/9 → 9/9, gap 0.00% (verifier's script verification_scratch/F3_recheck/f3_23.py). Same at p01 and p06. **H2 at p03:** 3,986.7 → 3,984.9 $/AF. LAKE_MEAD goes by pipe, no hub tunnel (0 km), seismic 24.9 km. **D5 at p03:** 4,171.2 $/AF. |
+
+Effect on the ranking (hub_ranking.csv; score, then $/AF at 0.01/0.03/0.06 $/kWh, then net TWh/yr):
+
+| rank | scenario | score | $/AF p01 | p03 | p06 | net TWh/yr |
+|---|---|---|---|---|---|---|
+| 1 | B2 | 0.642 | 3,134 | 3,355 | 3,653 | 51.51 |
+| 2 | H2 | 0.637 | 3,689 | 3,985 | 4,415 | 70.98 |
+| 3 | D4 | 0.609 | 3,731 | 4,064 | 4,518 | 81.79 |
+| 4 | H1 | 0.507 | 4,019 | 4,392 | 4,941 | 91.45 |
+| 5 | D5 | 0.486 | 3,834 | 4,171 | 4,654 | 82.66 |
+| 6 | B1 | 0.448 | 4,034 | 4,365 | 4,842 | 79.64 |
+| 7 | D1 | 0.379 | 4,033 | 4,410 | 4,958 | 91.22 |
+| 8 | D2 | 0.370 | 4,244 | 4,647 | 5,234 | 97.17 |
+| 9 | D3 | 0.342 | 4,308 | 4,713 | 5,306 | 99.40 |
+
+**Ranking changes:**
+- B2 (no hub) and H2 swap ranks 1 and 2. Before: H2 0.643, B2 0.641. After: B2 0.642, H2 0.637.
+  - The p03 H2 design now routes LAKE_MEAD by pipe, not by river through the hub tunnel.
+  - Net energy rises 69.97 → 70.98 TWh/yr. Capex falls 273.58 → 272.97 B$.
+  - The two scores are within 0.005, which is a near tie.
+- H1 and D5 swap ranks 4 and 5. The new hub→dest alignments lower H1 net energy from 94.29 to 91.45 TWh/yr.

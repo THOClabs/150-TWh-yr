@@ -18,7 +18,7 @@ from .config import load_params
 
 HIGHER_BETTER = {"gravity_fraction", "storage_gwh"}
 LOWER_BETTER = {"net_kwh_per_af", "usd_per_af_p01", "usd_per_af_p03", "usd_per_af_p06", "tunnel_km",
-                "max_dam_height_ft", "seismic"}
+                "max_dam_height_ft", "seismic", "seismic_conveyance"}
 
 
 def default_weights() -> dict:

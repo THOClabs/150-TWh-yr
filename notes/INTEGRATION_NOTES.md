@@ -6,24 +6,24 @@ This file was written by src/run_all.py write_notes() (resize=True).
 ## Results (hub-served demand only; $/AF levelized 50 yr, 5%)
 | scenario | rank | score | gravity frac | pure gravity frac | net kWh/AF | $/AF @1/3/6 c | capex B$ | +lake $/AF @3c | hybrid $/AF @3c |
 |---|---|---|---|---|---|---|---|---|---|
-| H2 | 1 | 0.643 | 0.90 | 0.16 | 14,280 | 3,689 / 3,987 / 4,415 | 274 | 4,154 | 3,401 |
-| B2 | 2 | 0.641 | 0.00 | 0.00 | 10,513 | 3,134 / 3,355 / 3,653 | 234 | 3,390 | nan |
-| D4 | 3 | 0.611 | 0.90 | 0.47 | 16,693 | 3,731 / 4,065 / 4,537 | 274 | 4,192 | 3,420 |
-| D5 | 4 | 0.489 | 0.51 | 0.31 | 16,869 | 3,834 / 4,171 / 4,654 | 282 | 3,983 | 3,427 |
-| H1 | 5 | 0.471 | 0.90 | 0.67 | 19,242 | 4,032 / 4,416 / 4,966 | 295 | 4,473 | 3,449 |
-| B1 | 6 | 0.450 | 0.31 | 0.51 | 16,323 | 4,036 / 4,369 / 4,846 | 298 | 4,598 | 3,674 |
-| D1 | 7 | 0.370 | 0.90 | 0.51 | 18,833 | 4,058 / 4,439 / 4,997 | 298 | 4,511 | 3,434 |
-| D2 | 8 | 0.356 | 0.67 | 0.67 | 20,297 | 4,245 / 4,651 / 5,252 | 310 | 4,676 | 3,474 |
-| D3 | 9 | 0.333 | 0.67 | 0.67 | 20,396 | 4,323 / 4,731 / 5,338 | 316 | 4,731 | 3,481 |
+| H2 | 1 | 0.639 | 0.90 | 0.16 | 14,486 | 3,689 / 3,985 / 4,415 | 273 | 4,105 | 3,401 |
+| D4 | 2 | 0.609 | 0.90 | 0.47 | 16,691 | 3,731 / 4,064 / 4,518 | 274 | 4,171 | 3,420 |
+| B2 | 3 | 0.607 | 0.00 | 0.00 | 10,513 | 3,134 / 3,355 / 3,653 | 234 | 3,390 | nan |
+| H1 | 4 | 0.508 | 0.90 | 0.51 | 18,664 | 4,019 / 4,392 / 4,941 | 294 | 4,442 | 3,439 |
+| D5 | 5 | 0.490 | 0.51 | 0.31 | 16,869 | 3,834 / 4,171 / 4,654 | 282 | 3,963 | 3,427 |
+| B1 | 6 | 0.445 | 0.31 | 0.51 | 16,253 | 4,034 / 4,365 / 4,842 | 298 | 4,596 | 3,674 |
+| D1 | 7 | 0.405 | 0.90 | 0.51 | 18,617 | 4,033 / 4,410 / 4,958 | 296 | 4,455 | 3,431 |
+| D2 | 8 | 0.363 | 0.67 | 0.51 | 19,830 | 4,244 / 4,647 / 5,234 | 311 | 4,667 | 3,474 |
+| D3 | 9 | 0.342 | 0.67 | 0.67 | 20,286 | 4,308 / 4,713 / 5,306 | 315 | 4,687 | 3,481 |
 
 - Top-ranked hub: H2; lowest $/AF hub at $0.03/kWh: H2; B2 (no hub) $/AF @3c 3,355.
 - Coastal-served (Central Valley + SoCal coast) 2.4 MAF/yr: 2,249 USD/AF @3c, 9.8 TWh/yr; identical in all scenarios.
-- Scoring criteria used (weights): {'gravity_fraction': 0.25, 'net_kwh_per_af': 0.2, 'usd_per_af_p01': 0.15, 'usd_per_af_p03': 0.1, 'storage_gwh': 0.1, 'tunnel_km': 0.08, 'max_dam_height_ft': 0.05, 'seismic': 0.07}.
+- Scoring criteria used (weights): {'gravity_fraction': 0.25, 'net_kwh_per_af': 0.2, 'usd_per_af_p01': 0.15, 'usd_per_af_p03': 0.1, 'storage_gwh': 0.1, 'tunnel_km': 0.08, 'max_dam_height_ft': 0.05, 'seismic': 0.035, 'seismic_conveyance': 0.035}.
 
 ## Breakeven (hub $/AF = B2 $/AF)
 - H2 vs B2 (top-ranked hub), power_usd_kwh: no crossing in [0, 0.2]: hub - B2 = +507 USD/AF at low end, +1429 at high end (hub more expensive)
-- H2 vs B2 (top-ranked hub), desal.kwh_per_af: no crossing in [500, 6000]: hub - B2 = +631 USD/AF at low end, +632 at high end (hub more expensive)
-- H2 vs B2 (top-ranked hub), hydraulics.tunnel.cost_per_mi_usd_mid: no crossing in [0, 2e+09]: hub - B2 = +639 USD/AF at low end, +583 at high end (hub more expensive)
+- H2 vs B2 (top-ranked hub), desal.kwh_per_af: no crossing in [500, 6000]: hub - B2 = +630 USD/AF at low end, +630 at high end (hub more expensive)
+- H2 vs B2 (top-ranked hub), hydraulics.tunnel.cost_per_mi_usd_mid: no crossing in [0, 2e+09]: hub - B2 = +637 USD/AF at low end, +581 at high end (hub more expensive)
 
 ## Prior conclusions (outputs/prior_conclusions.csv)
 - (1) Inland delivery energy is dominated by lift, not desal: **SUPPORTED**
@@ -48,7 +48,7 @@ This file was written by src/run_all.py write_notes() (resize=True).
 - Hub->destination: cheapest of pipeline (re-sized) and river options per destination by effective $/AF. UTAH_LAKE river rows ignored (not a D destination).
 - Hub tunnel (B tunnel_km_est) charged only if a selected river leg leaves through B's tunnel exit; bores sized on that leg's flow. 'pool spans divide' (D3) has no tunnel.
 - Existing dams (B1 Glen Canyon, H1 Soldier Creek, no raise): dam fill cost 0 and new dam height 0 (constructability); structural height reported in dam_height_ft_structure.
-- Seismic = Qfault km (and count) within seismic.fault_buffer_km of the dam point + hub tunnel line (if used). B2 = 0 (no dam; E convention). No Mexican fault data.
+- Seismic is scored as two criteria (F4-25, like-for-like): `seismic` = Qfault km within seismic.fault_buffer_km of the dam point + hub tunnel line (if used); B2 has no dam, so 0 is a measured value, not a convention. `seismic_conveyance` = Qfault features crossed by the centrelines of all routed conduit legs (every scenario, B2 included; river legs not counted). No Mexican fault data.
 - +lake variant: Carson Sink 1000 sq mi (avg 40 ft): 2.66 MAF/yr steady + 25.7 MAF / 20 yr = 3.95 MAF/yr (fill-period flow; conduits sized for it). Not in base rank.
 - Hybrid: per destination, direct B2 leg if its $/AF (leg + desal) < hub path (leg + desal + source leg $/AF); hub source leg re-sized for the remaining flow. Report only.
 - AZ groundwater (1.0) and Colorado gap (2.5) both kept (D flagged possible double count); covered by demand low/high sensitivity.
@@ -62,4 +62,4 @@ This file was written by src/run_all.py write_notes() (resize=True).
 - Storage value uses PLACEHOLDER spread/cycles/CF and excludes added generator cost.
 - Dam crest width conflict: B used 40 ft (fills used), E fallback 30 ft (unused now).
 - First fill of hub storage (storage_maf) not in $/AF.
-- No-hub seismic = 0 although B2 pipelines cross faults (pipelines not scored for seismic in any scenario).
+- Conveyance fault crossings count Qfault features (segmented traces), not distinct faults or slip rates; Mexican legs (B2 GC_KINO) have no fault data, so B2 is under-counted.

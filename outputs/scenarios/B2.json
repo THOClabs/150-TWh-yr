@@ -47,10 +47,25 @@
   "capex_total_busd": 234.3125317823416,
   "usd_per_af_p01": 3134.048724432258,
   "design_used_p01": "p01",
+  "net_gw_p01": 6.356120998053319,
+  "net_kwh_per_af_p01": 11370.970748762325,
+  "capex_total_busd_p01": 232.85923672936724,
+  "tunnel_km_p01": 2.414016,
+  "seismic_qfault_km_p01": 0.0,
   "usd_per_af_p03": 3354.94281670572,
   "design_used_p03": "p03",
+  "net_gw_p03": 5.876564414024139,
+  "net_kwh_per_af_p03": 10513.053806803184,
+  "capex_total_busd_p03": 234.3125317823416,
+  "tunnel_km_p03": 2.414016,
+  "seismic_qfault_km_p03": 0.0,
   "usd_per_af_p06": 3653.0560863183578,
   "design_used_p06": "p06",
+  "net_gw_p06": 5.318657296746823,
+  "net_kwh_per_af_p06": 9514.969359853601,
+  "capex_total_busd_p06": 237.53549350369923,
+  "tunnel_km_p06": 2.414016,
+  "seismic_qfault_km_p06": 0.0,
   "coastal_maf_yr": 2.4,
   "coastal_net_twh_yr": 9.759,
   "coastal_capex_busd": 80.96489685968514,
@@ -64,6 +79,7 @@
   "total_usd_per_af_p03": 2991.428973885999,
   "coastal_usd_per_af_p06": 2371.2423781290668,
   "total_usd_per_af_p06": 3231.637880886262,
+  "seismic_conveyance": 105,
   "plus_lake_maf_yr": 3.9455,
   "plus_lake_area_sqmi": 1000.0,
   "plus_lake_hub_served_maf_yr": 8.8455,
@@ -445,7 +461,7 @@
     "end_ft": 3600.0,
     "capex_usd": 20723077943.78333,
     "maf_yr_sized": 1.0,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/SC_OXNARD__LAKE_POWELL.csv",
     "note": "B2 no-hub; ridges considered 32, tunnelled 1"
    },
@@ -471,7 +487,7 @@
     "end_ft": 1150.0,
     "capex_usd": 14042684241.26012,
     "maf_yr_sized": 1.5,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/SC_PENDLETON__LAKE_MEAD.csv",
     "note": "B2 no-hub; ridges considered 13, tunnelled 0"
    },
@@ -523,7 +539,7 @@
     "end_ft": 4951.0,
     "capex_usd": 8199917239.87484,
     "maf_yr_sized": 0.3,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/GC_KINO__NM_GW.csv",
     "note": "B2 no-hub; ridges considered 18, tunnelled 0"
    },
@@ -549,7 +565,7 @@
     "end_ft": 5874.0,
     "capex_usd": 6181817068.692777,
     "maf_yr_sized": 0.2,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/SC_OXNARD__NV_GW.csv",
     "note": "B2 no-hub; ridges considered 12, tunnelled 0"
    },
@@ -575,7 +591,7 @@
     "end_ft": 5211.0,
     "capex_usd": 4399608885.370069,
     "maf_yr_sized": 0.1,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/SC_HUNTINGTON__UT_GW.csv",
     "note": "B2 no-hub; ridges considered 15, tunnelled 0"
    },
@@ -734,7 +750,7 @@
     "end_ft": 1150.0,
     "capex_usd": 14042684241.26012,
     "maf_yr_sized": 1.5,
-    "power_usd_kwh": 0.06,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/SC_PENDLETON__LAKE_MEAD.csv",
     "note": "B2 no-hub; ridges considered 13, tunnelled 0"
    },
@@ -760,7 +776,7 @@
     "end_ft": 1104.0,
     "capex_usd": 9285159622.533775,
     "maf_yr_sized": 1.0,
-    "power_usd_kwh": 0.06,
+    "power_usd_kwh": 0.03,
     "route_file": "data/processed/routes/GC_KINO__CAP_PHOENIX_TUCSON.csv",
     "note": "B2 no-hub; ridges considered 12, tunnelled 0"
    },
@@ -838,7 +854,7 @@
     "end_ft": 5211.0,
     "capex_usd": 4399608885.370069,
     "maf_yr_sized": 0.1,
-    "power_usd_kwh": 0.06,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/SC_HUNTINGTON__UT_GW.csv",
     "note": "B2 no-hub; ridges considered 15, tunnelled 0"
    },
@@ -864,7 +880,7 @@
     "end_ft": 4201.48,
     "capex_usd": 20560266780.82671,
     "maf_yr_sized": 0.8,
-    "power_usd_kwh": 0.06,
+    "power_usd_kwh": 0.03,
     "route_file": "data/processed/routes/SC_CARLSBAD__GREAT_SALT_LAKE.csv",
     "note": "B2 no-hub; ridges considered 23, tunnelled 0"
    }
@@ -977,7 +993,7 @@
     "end_ft": 3600.0,
     "capex_usd": 20723077943.78333,
     "maf_yr_sized": 1.0,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/SC_OXNARD__LAKE_POWELL.csv",
     "note": "B2 no-hub; ridges considered 32, tunnelled 1"
    },
@@ -1000,7 +1016,7 @@
     "end_ft": 1150.0,
     "capex_usd": 14042684241.26012,
     "maf_yr_sized": 1.5,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/SC_PENDLETON__LAKE_MEAD.csv",
     "note": "B2 no-hub; ridges considered 13, tunnelled 0"
    },
@@ -1046,7 +1062,7 @@
     "end_ft": 4951.0,
     "capex_usd": 8199917239.87484,
     "maf_yr_sized": 0.3,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/GC_KINO__NM_GW.csv",
     "note": "B2 no-hub; ridges considered 18, tunnelled 0"
    },
@@ -1069,7 +1085,7 @@
     "end_ft": 5874.0,
     "capex_usd": 6181817068.692777,
     "maf_yr_sized": 0.2,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/SC_OXNARD__NV_GW.csv",
     "note": "B2 no-hub; ridges considered 12, tunnelled 0"
    },
@@ -1092,7 +1108,7 @@
     "end_ft": 5211.0,
     "capex_usd": 4399608885.370069,
     "maf_yr_sized": 0.1,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/SC_HUNTINGTON__UT_GW.csv",
     "note": "B2 no-hub; ridges considered 15, tunnelled 0"
    },
@@ -1138,7 +1154,7 @@
     "end_ft": 3940.0,
     "capex_usd": 67330995013.01367,
     "maf_yr_sized": 3.9455,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/SC_HUNTINGTON__NEVADA_LAKE_CARSON.csv",
     "note": "B2 no-hub; ridges considered 17, tunnelled 1"
    }

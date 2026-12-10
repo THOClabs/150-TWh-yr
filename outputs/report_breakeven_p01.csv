@@ -1,0 +1,7 @@
+comparison,variable,units,power_usd_kwh,breakeven_value,search_lo,search_hi,gap_usd_per_af_at_lo,gap_usd_per_af_at_hi,note
+H2 vs B2,desal.kwh_per_af,kWh/AF,0.01,,500.0,6000.0,554.3892611891788,555.5643163265577,
+H2 vs B2,desal.capex_usd_per_af_yr,USD per AF/yr,0.01,,0.0,60000.0,522.1553923541962,620.4593467737486,
+H2 vs B2,hydraulics.tunnel.cost_per_mi_usd_mid,USD/mi per bore,0.01,,0.0,2000000000.0,526.2708902990271,755.4907851925213,
+H2 vs B2,costs.pipe_usd_per_in_lf,USD/(in*LF),0.01,,0.0,60.0,501.9355647122152,713.8868145062133,
+H2 vs B2,costs.pump_station_usd_per_mw,USD/MW,0.01,,0.0,10000000.0,295.2969745634837,1333.8025849524051,
+H2 vs B2,power.storage_arbitrage_spread_usd_per_mwh (credit booked),USD/MWh,0.01,290.3802838594068,0.0,inf,554.9233771607146,,credit 57.3 USD/AF at 30 USD/MWh (energy_cost.storage_value; capped by MW x CF); linear in spread

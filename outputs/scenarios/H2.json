@@ -14,66 +14,82 @@
   "source_flow_maf_yr": 4.925739362,
   "gravity_fraction": 0.8979591836734694,
   "pure_gravity_fraction": 0.16326530612244897,
-  "net_kwh_per_af": 14279.831637819812,
+  "net_kwh_per_af": 14485.738028319936,
   "desal_kwh_per_af_delivered": 3015.7587930612244,
-  "pump_kwh_per_af_delivered": 19655.576831318944,
-  "turbine_kwh_per_af_delivered": 8391.503986560358,
+  "pump_kwh_per_af_delivered": 19815.562097620586,
+  "turbine_kwh_per_af_delivered": 8345.582862361875,
   "desal_twh_yr": 14.777218086,
-  "pump_twh_yr": 96.31232647346283,
-  "turbine_twh_yr": 41.11836953414575,
-  "net_twh_yr": 69.97117502531708,
-  "net_gw": 7.982109859150933,
+  "pump_twh_yr": 97.09625427834087,
+  "turbine_twh_yr": 40.89335602557318,
+  "net_twh_yr": 70.98011633876769,
+  "net_gw": 8.097206974534302,
   "storage_gwh": 2680.2,
   "storage_net_gwh": 2278.1699999999996,
-  "storage_value_musd_yr": 339.2265486567025,
+  "storage_value_musd_yr": 337.3701872109788,
   "tunnel_km": 0.0,
   "hub_tunnel_km": 0.0,
   "max_dam_height_ft": 300.0,
   "dam_height_ft_structure": 300.0,
   "seismic": 24.941779448128454,
   "qfault_count": 2,
-  "pump_mw": 12085.735697103479,
-  "turbine_mw": 5159.731518088106,
+  "pump_mw": 12184.106742661985,
+  "turbine_mw": 5131.495736724904,
   "capex_desal_plant_busd": 98.51478724,
   "capex_intake_outfall_busd": 9.851478724,
-  "capex_pipeline_busd": 45.189145900800014,
+  "capex_pipeline_busd": 44.56854116352,
   "capex_tunnel_busd": 0.0,
-  "capex_pump_station_busd": 30.2143392427587,
-  "capex_turbine_busd": 10.319463036176211,
+  "capex_pump_station_busd": 30.460266856654965,
+  "capex_turbine_busd": 10.262991473449809,
   "capex_route_lump_busd": 0.0,
   "capex_hub_dam_busd": 1.3233,
   "capex_hub_tunnel_busd": 0.0,
-  "capex_soft_cost_busd": 78.16500565749398,
-  "capex_total_busd": 273.5775198012289,
+  "capex_soft_cost_busd": 77.99254618304991,
+  "capex_total_busd": 272.97391164067466,
   "usd_per_af_p01": 3688.9721015929726,
   "design_used_p01": "p01",
-  "usd_per_af_p03": 3986.71449036154,
-  "design_used_p03": "p06",
+  "net_gw_p01": 9.038158098583352,
+  "net_kwh_per_af_p01": 16169.080386159521,
+  "capex_total_busd_p01": 271.30033734283927,
+  "tunnel_km_p01": 12.38,
+  "seismic_qfault_km_p01": 47.43747383769409,
+  "usd_per_af_p03": 3984.9121379636354,
+  "design_used_p03": "p03",
+  "net_gw_p03": 8.097206974534302,
+  "net_kwh_per_af_p03": 14485.738028319936,
+  "capex_total_busd_p03": 272.97391164067466,
+  "tunnel_km_p03": 0.0,
+  "seismic_qfault_km_p03": 24.941779448128454,
   "usd_per_af_p06": 4415.109439496134,
   "design_used_p06": "p06",
+  "net_gw_p06": 7.982109859150933,
+  "net_kwh_per_af_p06": 14279.831637819812,
+  "capex_total_busd_p06": 273.5775198012289,
+  "tunnel_km_p06": 0.0,
+  "seismic_qfault_km_p06": 24.941779448128454,
   "coastal_maf_yr": 2.4,
   "coastal_net_twh_yr": 9.759,
   "coastal_capex_busd": 80.96489685968514,
   "total_delivered_maf_yr": 7.300000000000001,
-  "total_net_twh_yr": 79.73017502531708,
-  "total_net_gw": 9.095388435468523,
-  "total_capex_busd": 354.54241666091406,
+  "total_net_twh_yr": 80.73911633876769,
+  "total_net_gw": 9.210485550851892,
+  "total_capex_busd": 353.9388085003598,
   "coastal_usd_per_af_p01": 2167.9298781290668,
   "total_usd_per_af_p01": 3188.9034253856607,
   "coastal_usd_per_af_p03": 2249.2548781290666,
-  "total_usd_per_af_p03": 3415.494891819357,
+  "total_usd_per_af_p03": 3414.2850936344616,
   "coastal_usd_per_af_p06": 2371.2423781290668,
   "total_usd_per_af_p06": 3743.153145348057,
+  "seismic_conveyance": 62,
   "plus_lake_maf_yr": 3.9455,
   "plus_lake_area_sqmi": 1000.0,
   "plus_lake_hub_served_maf_yr": 8.8455,
-  "plus_lake_net_kwh_per_af": 15874.848970997971,
-  "plus_lake_net_twh_yr": 140.42097657296256,
-  "plus_lake_net_gw": 16.018820051672662,
-  "plus_lake_capex_total_busd": 510.1493024604773,
-  "plus_lake_usd_per_af_p01": 3822.982714743767,
-  "plus_lake_usd_per_af_p03": 4153.96572696944,
-  "plus_lake_usd_per_af_p06": 4630.21119609938,
+  "plus_lake_net_kwh_per_af": 15897.572620170145,
+  "plus_lake_net_twh_yr": 140.62197861171504,
+  "plus_lake_net_gw": 16.0417497845899,
+  "plus_lake_capex_total_busd": 503.3469291237656,
+  "plus_lake_usd_per_af_p01": 3783.8286766998726,
+  "plus_lake_usd_per_af_p03": 4104.832780596163,
+  "plus_lake_usd_per_af_p06": 4578.847741070098,
   "hybrid_usd_per_af_p01": 3174.2508438652553,
   "hybrid_usd_per_af_p03": 3401.1251479850257,
   "hybrid_usd_per_af_p06": 3715.293912949043,
@@ -227,7 +243,7 @@
     "maf_yr_sized": 1.0,
     "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__LAKE_POWELL.csv",
-    "note": "ridges considered 9, tunnelled 0 ridges considered 9, tunnelled 0"
+    "note": "ridges considered 9, tunnelled 0"
    },
    {
     "dest_id": "LAKE_MEAD",
@@ -279,7 +295,7 @@
     "maf_yr_sized": 1.0,
     "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__CAP_PHOENIX_TUCSON.csv",
-    "note": "ridges considered 16, tunnelled 3 ridges considered 16, tunnelled 0"
+    "note": "ridges considered 16, tunnelled 0"
    },
    {
     "dest_id": "NM_GW",
@@ -305,7 +321,7 @@
     "maf_yr_sized": 0.3,
     "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__NM_GW.csv",
-    "note": "ridges considered 44, tunnelled 0 ridges considered 44, tunnelled 0"
+    "note": "ridges considered 44, tunnelled 0"
    },
    {
     "dest_id": "NV_GW",
@@ -331,7 +347,7 @@
     "maf_yr_sized": 0.2,
     "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__NV_GW.csv",
-    "note": "ridges considered 8, tunnelled 0 ridges considered 8, tunnelled 0"
+    "note": "ridges considered 8, tunnelled 0"
    },
    {
     "dest_id": "UT_GW",
@@ -357,7 +373,7 @@
     "maf_yr_sized": 0.1,
     "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__UT_GW.csv",
-    "note": "ridges considered 2, tunnelled 0 ridges considered 2, tunnelled 0"
+    "note": "ridges considered 2, tunnelled 0"
    },
    {
     "dest_id": "GREAT_SALT_LAKE",
@@ -383,7 +399,7 @@
     "maf_yr_sized": 0.8,
     "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__GREAT_SALT_LAKE.csv",
-    "note": "ridges considered 5, tunnelled 0 ridges considered 5, tunnelled 0"
+    "note": "ridges considered 5, tunnelled 0"
    }
   ],
   "selection": [
@@ -512,12 +528,12 @@
    "new_dam_height_ft": 300.0,
    "existing_dam": false,
    "dam_fill_cy": 44110000.0,
-   "tunnel_km": 12.38,
-   "tunnel_q_cfs": 2179.4733239670018,
+   "tunnel_km": 0.0,
+   "tunnel_q_cfs": 0.0,
    "area_acres": 10340.0,
    "net_evap_ft": 2.4893,
    "net_evap_how": "lapse PLACEHOLDER: 4.0 ft/yr at 4200 ft - 0.5 ft/yr per 1,000 ft -> 2.49 ft/yr at 7221 ft",
-   "seismic": 47.43747383769409,
+   "seismic": 24.941779448128454,
    "qfault_count": 2
   },
   "source_legs": [
@@ -532,13 +548,13 @@
     "d_in": 216,
     "n_pipes": 3,
     "n_corridors": 1,
-    "pump_kwh_per_af": 17613.409756097564,
-    "turbine_kwh_per_af": 4205.0096544398975,
+    "pump_kwh_per_af": 17548.498536585368,
+    "turbine_kwh_per_af": 4213.988064172114,
     "start_ft": 0.0,
     "end_ft": 7221.4,
-    "capex_usd": 81974941490.69646,
-    "maf_yr_sized": 5.004686730421052,
-    "power_usd_kwh": 0.03,
+    "capex_usd": 81122694225.167,
+    "maf_yr_sized": 4.925739362,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/SC_CARLSBAD__H2.csv",
     "note": "design flow = sum of hub-served central demand; ridges considered 20, tunnelled 0",
     "share": 1.0
@@ -567,35 +583,35 @@
     "end_ft": 3600.0,
     "capex_usd": 2979270641.3684845,
     "maf_yr_sized": 1.0,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__LAKE_POWELL.csv",
-    "note": "ridges considered 9, tunnelled 0 ridges considered 9, tunnelled 0"
+    "note": "ridges considered 9, tunnelled 0"
    },
    {
     "dest_id": "LAKE_MEAD",
     "maf_yr": 1.5,
-    "loss_fraction": 0.05,
+    "loss_fraction": 0.0,
     "direct": false,
-    "mode": "river (tunnel exit (12.4 km))",
+    "mode": "pipe",
     "from": "H2",
     "to": "LAKE_MEAD",
     "leg": "hub_dest",
-    "design": "river",
-    "length_mi": null,
+    "design": "pipe",
+    "length_mi": 204.3833,
     "tunnel_mi": 0.0,
-    "n_stations": 0,
-    "d_in": null,
-    "n_pipes": 0,
-    "n_corridors": 0.0,
-    "pump_kwh_per_af": 0.0,
-    "turbine_kwh_per_af": 157.414,
+    "n_stations": 1,
+    "d_in": 216,
+    "n_pipes": 1,
+    "n_corridors": 1,
+    "pump_kwh_per_af": 360.7565853658537,
+    "turbine_kwh_per_af": 4919.13319285134,
     "start_ft": 7221.4,
     "end_ft": 1150.0,
-    "capex_usd": 75420900.0,
-    "maf_yr_sized": 1.5789473684210529,
-    "power_usd_kwh": 0.03,
-    "route_file": null,
-    "note": "natural channel (river (tunnel exit (12.4 km))); outlet turbine head 181 ft = level 7221 - outlet ground 7040 ft (90 m DEM) at (-112.534,37.446); channel loss 5% PLACEHOLDER; hub tunnel (if any) costed in hub.tunnel_km; downstream existing powerplants not credited"
+    "capex_usd": 7725222786.697651,
+    "maf_yr_sized": 1.5,
+    "power_usd_kwh": 0.01,
+    "route_file": "data/processed/routes/H2__LAKE_MEAD.csv",
+    "note": "ridges considered 6, tunnelled 0"
    },
    {
     "dest_id": "CAP_PHOENIX_TUCSON",
@@ -619,9 +635,9 @@
     "end_ft": 1104.0,
     "capex_usd": 11683752255.782934,
     "maf_yr_sized": 1.0,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__CAP_PHOENIX_TUCSON.csv",
-    "note": "ridges considered 16, tunnelled 3 ridges considered 16, tunnelled 0"
+    "note": "ridges considered 16, tunnelled 0"
    },
    {
     "dest_id": "NM_GW",
@@ -645,9 +661,9 @@
     "end_ft": 4951.0,
     "capex_usd": 6388025048.027886,
     "maf_yr_sized": 0.3,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__NM_GW.csv",
-    "note": "ridges considered 44, tunnelled 0 ridges considered 44, tunnelled 0"
+    "note": "ridges considered 44, tunnelled 0"
    },
    {
     "dest_id": "NV_GW",
@@ -671,9 +687,9 @@
     "end_ft": 5874.0,
     "capex_usd": 4110448970.1106753,
     "maf_yr_sized": 0.2,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__NV_GW.csv",
-    "note": "ridges considered 8, tunnelled 0 ridges considered 8, tunnelled 0"
+    "note": "ridges considered 8, tunnelled 0"
    },
    {
     "dest_id": "UT_GW",
@@ -697,9 +713,9 @@
     "end_ft": 5211.0,
     "capex_usd": 793141695.9637519,
     "maf_yr_sized": 0.1,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__UT_GW.csv",
-    "note": "ridges considered 2, tunnelled 0 ridges considered 2, tunnelled 0"
+    "note": "ridges considered 2, tunnelled 0"
    },
    {
     "dest_id": "GREAT_SALT_LAKE",
@@ -723,9 +739,9 @@
     "end_ft": 4201.48,
     "capex_usd": 4605963667.956306,
     "maf_yr_sized": 0.8,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__GREAT_SALT_LAKE.csv",
-    "note": "ridges considered 5, tunnelled 0 ridges considered 5, tunnelled 0"
+    "note": "ridges considered 5, tunnelled 0"
    }
   ],
   "selection": [
@@ -736,8 +752,8 @@
    },
    {
     "dest_id": "LAKE_MEAD",
-    "option": "river",
-    "eff_usd_per_af": 182.24693963845658
+    "option": "pipe",
+    "eff_usd_per_af": 196.8585104569672
    },
    {
     "dest_id": "CAP_PHOENIX_TUCSON",
@@ -766,77 +782,77 @@
    }
   ],
   "energy": {
-   "desal_kwh": 15014060191.263157,
-   "source_pump_kwh": 88149598083.81018,
-   "source_turbine_kwh": 21044756018.86777,
-   "delivery_pump_kwh": 10115789414.634146,
-   "delivery_turbine_kwh": 13006197778.65805,
+   "desal_kwh": 14777218086.0,
+   "source_pump_kwh": 86439329985.65794,
+   "source_turbine_kwh": 20757006878.69076,
+   "delivery_pump_kwh": 10656924292.682926,
+   "delivery_turbine_kwh": 20136349146.882423,
    "coastal_lift_kwh": 0,
-   "pump_kwh": 98265387498.44432,
-   "turbine_kwh": 34050953797.52582,
-   "gross_kwh": 113279447689.70747,
-   "net_kwh": 79228493892.18166,
-   "desal_twh": 15.014060191263157,
-   "pump_twh": 98.26538749844433,
-   "turbine_twh": 34.05095379752582,
-   "gross_twh": 113.27944768970747,
-   "net_twh": 79.22849389218166,
-   "net_gw": 9.038158098583352,
-   "gross_gw": 12.922592709298137,
+   "pump_kwh": 97096254278.34087,
+   "turbine_kwh": 40893356025.57318,
+   "gross_kwh": 111873472364.34087,
+   "net_kwh": 70980116338.76768,
+   "desal_twh": 14.777218086,
+   "pump_twh": 97.09625427834087,
+   "turbine_twh": 40.89335602557318,
+   "gross_twh": 111.87347236434087,
+   "net_twh": 70.98011633876769,
+   "net_gw": 8.097206974534302,
+   "gross_gw": 12.762203098829668,
    "delivered_af": 4900000.0,
-   "desal_af": 5004686.730421052,
-   "intake_af": 11121526.067602338,
-   "brine_af": 6116839.337181286,
+   "desal_af": 4925739.362,
+   "intake_af": 10946087.47111111,
+   "brine_af": 6020348.10911111,
    "hub_evap_af": 25739.362,
-   "transit_loss_af": 78947.36842105258,
-   "net_kwh_per_af": 16169.080386159521,
-   "conveyance_net_kwh_per_af": 13104.986469575204,
+   "transit_loss_af": 0.0,
+   "net_kwh_per_af": 14485.738028319936,
+   "conveyance_net_kwh_per_af": 11469.979235258712,
    "gravity_fraction": 0.8979591836734694,
-   "pure_gravity_fraction": 0.4693877551020407,
-   "energy_recovery_ratio": 0.34652032281524253,
-   "gas_mmbtu": 617982252.3590169,
-   "gas_bcf": 595.9327409440857,
-   "gas_fuel_usd": 1544955630.8975422,
+   "pure_gravity_fraction": 0.16326530612244897,
+   "energy_recovery_ratio": 0.4211630647290089,
+   "gas_mmbtu": 553644907.4423879,
+   "gas_bcf": 533.8909425673944,
+   "gas_fuel_usd": 1384112268.60597,
    "gas_usd_per_kwh": 0.0195
   },
   "capex": {
-   "desal_plant": 100093734608.42105,
-   "intake_outfall": 10009373460.842104,
-   "pipeline": 41072115173.76,
+   "desal_plant": 98514787240.0,
+   "intake_outfall": 9851478724.0,
+   "pipeline": 44568541163.520004,
    "tunnel": 0.0,
-   "pump_station": 30827038058.489838,
-   "turbine": 8483378031.969088,
-   "route_lump": 53872071.42857143,
+   "pump_station": 30460266856.654964,
+   "turbine": 10262991473.449808,
+   "route_lump": 0.0,
    "hub_dam": 1323300000.0,
-   "hub_tunnel": 1923143839.9745486,
-   "pump_mw": 12330.815223395934,
-   "turbine_mw": 4272.8780717862655,
-   "base_usd": 193785955244.8852,
-   "soft_cost_usd": 77514382097.95409,
-   "total_usd": 271300337342.83926,
-   "desal_total_usd": 154144351296.9684,
-   "conveyance_total_usd": 117155986045.87085
+   "hub_tunnel": 0.0,
+   "pump_mw": 12184.106742661985,
+   "turbine_mw": 5131.495736724904,
+   "base_usd": 194981365457.6248,
+   "soft_cost_usd": 77992546183.04991,
+   "total_usd": 272973911640.67468,
+   "desal_total_usd": 151712772349.59998,
+   "conveyance_total_usd": 121261139291.07469
   },
   "lcow_at_design_price": {
-   "capital_desal_usd": 8443524357.614477,
-   "capital_conveyance_usd": 6417422458.2053,
-   "om_desal_usd": 1251171682.605263,
-   "om_conveyance_usd": 1171559860.4587085,
-   "energy_desal_usd": 450421805.7378947,
-   "energy_conveyance_usd": 1926433011.027555,
+   "capital_desal_usd": 8310330400.801791,
+   "capital_conveyance_usd": 6642289351.646243,
+   "om_desal_usd": 1231434840.5,
+   "om_conveyance_usd": 1212611392.910747,
+   "energy_desal_usd": 443316542.58,
+   "energy_conveyance_usd": 1686086947.5830305,
    "storage_credit_usd": 0.0,
-   "capital_desal_usd_per_af": 1723.1682362478525,
-   "capital_conveyance_usd_per_af": 1309.6780526949592,
-   "om_desal_usd_per_af": 255.3411597153598,
-   "om_conveyance_usd_per_af": 239.09384907320583,
-   "energy_desal_usd_per_af": 91.92281749752954,
-   "energy_conveyance_usd_per_af": 393.1495940872561,
-   "storage_credit_usd_per_af": 57.33068751624246,
-   "annual_total_usd": 19660533175.6492,
-   "usd_per_af": 4012.3537093161635,
+   "capital_desal_usd_per_af": 1695.9857960819982,
+   "capital_conveyance_usd_per_af": 1355.569255438009,
+   "om_desal_usd_per_af": 251.31323275510204,
+   "om_conveyance_usd_per_af": 247.47171283892797,
+   "energy_desal_usd_per_af": 90.47276379183673,
+   "energy_conveyance_usd_per_af": 344.09937705776133,
+   "storage_credit_usd_per_af": 68.85105861448547,
+   "annual_total_usd": 19526069476.021812,
+   "usd_per_af": 3984.9121379636354,
    "crf": 0.054776735485736465,
    "power_usd_kwh": 0.03,
-   "storage_usd_yr": 280920368.82958806,
+   "storage_usd_yr": 337370187.2109788,
    "gas_power_usd_per_kwh": 0.0195
   }
  },
@@ -880,7 +896,7 @@
     "end_ft": 7221.4,
     "capex_usd": 81122694225.167,
     "maf_yr_sized": 4.925739362,
-    "power_usd_kwh": 0.06,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/SC_CARLSBAD__H2.csv",
     "note": "design flow = sum of hub-served central demand; ridges considered 20, tunnelled 0",
     "share": 1.0
@@ -909,9 +925,9 @@
     "end_ft": 3600.0,
     "capex_usd": 2979270641.3684845,
     "maf_yr_sized": 1.0,
-    "power_usd_kwh": 0.06,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__LAKE_POWELL.csv",
-    "note": "ridges considered 9, tunnelled 0 ridges considered 9, tunnelled 0"
+    "note": "ridges considered 9, tunnelled 0"
    },
    {
     "dest_id": "LAKE_MEAD",
@@ -935,9 +951,9 @@
     "end_ft": 1150.0,
     "capex_usd": 7725222786.697651,
     "maf_yr_sized": 1.5,
-    "power_usd_kwh": 0.06,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__LAKE_MEAD.csv",
-    "note": "ridges considered 6, tunnelled 1 ridges considered 6, tunnelled 0"
+    "note": "ridges considered 6, tunnelled 0"
    },
    {
     "dest_id": "CAP_PHOENIX_TUCSON",
@@ -961,9 +977,9 @@
     "end_ft": 1104.0,
     "capex_usd": 11683752255.782934,
     "maf_yr_sized": 1.0,
-    "power_usd_kwh": 0.06,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__CAP_PHOENIX_TUCSON.csv",
-    "note": "ridges considered 16, tunnelled 3 ridges considered 16, tunnelled 0"
+    "note": "ridges considered 16, tunnelled 0"
    },
    {
     "dest_id": "NM_GW",
@@ -987,9 +1003,9 @@
     "end_ft": 4951.0,
     "capex_usd": 6388025048.027886,
     "maf_yr_sized": 0.3,
-    "power_usd_kwh": 0.06,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__NM_GW.csv",
-    "note": "ridges considered 44, tunnelled 0 ridges considered 44, tunnelled 0"
+    "note": "ridges considered 44, tunnelled 0"
    },
    {
     "dest_id": "NV_GW",
@@ -1015,7 +1031,7 @@
     "maf_yr_sized": 0.2,
     "power_usd_kwh": 0.06,
     "route_file": "data/processed/routes/H2__NV_GW.csv",
-    "note": "ridges considered 8, tunnelled 0 ridges considered 8, tunnelled 0"
+    "note": "ridges considered 8, tunnelled 0"
    },
    {
     "dest_id": "UT_GW",
@@ -1039,9 +1055,9 @@
     "end_ft": 5211.0,
     "capex_usd": 793141695.9637519,
     "maf_yr_sized": 0.1,
-    "power_usd_kwh": 0.06,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__UT_GW.csv",
-    "note": "ridges considered 2, tunnelled 0 ridges considered 2, tunnelled 0"
+    "note": "ridges considered 2, tunnelled 0"
    },
    {
     "dest_id": "GREAT_SALT_LAKE",
@@ -1065,9 +1081,9 @@
     "end_ft": 4201.48,
     "capex_usd": 4605963667.956306,
     "maf_yr_sized": 0.8,
-    "power_usd_kwh": 0.06,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__GREAT_SALT_LAKE.csv",
-    "note": "ridges considered 5, tunnelled 0 ridges considered 5, tunnelled 0"
+    "note": "ridges considered 5, tunnelled 0"
    }
   ],
   "selection": [
@@ -1214,9 +1230,9 @@
     "end_ft": 3600.0,
     "capex_usd": 2979270641.3684845,
     "maf_yr_sized": 1.0,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__LAKE_POWELL.csv",
-    "note": "ridges considered 9, tunnelled 0 ridges considered 9, tunnelled 0"
+    "note": "ridges considered 9, tunnelled 0"
    },
    {
     "dest_id": "LAKE_MEAD",
@@ -1224,22 +1240,22 @@
     "from": "H2",
     "to": "LAKE_MEAD",
     "leg": "hub_dest",
-    "design": "river",
-    "length_mi": null,
+    "design": "pipe",
+    "length_mi": 204.3833,
     "tunnel_mi": 0.0,
-    "n_stations": 0,
-    "d_in": null,
-    "n_pipes": 0,
-    "n_corridors": 0.0,
-    "pump_kwh_per_af": 0.0,
-    "turbine_kwh_per_af": 157.414,
+    "n_stations": 1,
+    "d_in": 216,
+    "n_pipes": 1,
+    "n_corridors": 1,
+    "pump_kwh_per_af": 360.7565853658537,
+    "turbine_kwh_per_af": 4919.13319285134,
     "start_ft": 7221.4,
     "end_ft": 1150.0,
-    "capex_usd": 75420900.0,
-    "maf_yr_sized": 1.5789473684210529,
-    "power_usd_kwh": 0.03,
-    "route_file": null,
-    "note": "natural channel (river (tunnel exit (12.4 km))); outlet turbine head 181 ft = level 7221 - outlet ground 7040 ft (90 m DEM) at (-112.534,37.446); channel loss 5% PLACEHOLDER; hub tunnel (if any) costed in hub.tunnel_km; downstream existing powerplants not credited"
+    "capex_usd": 7725222786.697651,
+    "maf_yr_sized": 1.5,
+    "power_usd_kwh": 0.01,
+    "route_file": "data/processed/routes/H2__LAKE_MEAD.csv",
+    "note": "ridges considered 6, tunnelled 0"
    },
    {
     "dest_id": "CAP_PHOENIX_TUCSON",
@@ -1260,9 +1276,9 @@
     "end_ft": 1104.0,
     "capex_usd": 11683752255.782934,
     "maf_yr_sized": 1.0,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__CAP_PHOENIX_TUCSON.csv",
-    "note": "ridges considered 16, tunnelled 3 ridges considered 16, tunnelled 0"
+    "note": "ridges considered 16, tunnelled 0"
    },
    {
     "dest_id": "NM_GW",
@@ -1283,9 +1299,9 @@
     "end_ft": 4951.0,
     "capex_usd": 6388025048.027886,
     "maf_yr_sized": 0.3,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__NM_GW.csv",
-    "note": "ridges considered 44, tunnelled 0 ridges considered 44, tunnelled 0"
+    "note": "ridges considered 44, tunnelled 0"
    },
    {
     "dest_id": "NV_GW",
@@ -1306,9 +1322,9 @@
     "end_ft": 5874.0,
     "capex_usd": 4110448970.1106753,
     "maf_yr_sized": 0.2,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__NV_GW.csv",
-    "note": "ridges considered 8, tunnelled 0 ridges considered 8, tunnelled 0"
+    "note": "ridges considered 8, tunnelled 0"
    },
    {
     "dest_id": "UT_GW",
@@ -1329,9 +1345,9 @@
     "end_ft": 5211.0,
     "capex_usd": 793141695.9637519,
     "maf_yr_sized": 0.1,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__UT_GW.csv",
-    "note": "ridges considered 2, tunnelled 0 ridges considered 2, tunnelled 0"
+    "note": "ridges considered 2, tunnelled 0"
    },
    {
     "dest_id": "GREAT_SALT_LAKE",
@@ -1352,9 +1368,9 @@
     "end_ft": 4201.48,
     "capex_usd": 4605963667.956306,
     "maf_yr_sized": 0.8,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__GREAT_SALT_LAKE.csv",
-    "note": "ridges considered 5, tunnelled 0 ridges considered 5, tunnelled 0"
+    "note": "ridges considered 5, tunnelled 0"
    },
    {
     "dest_id": "NEVADA_LAKE_CARSON",
@@ -1362,22 +1378,22 @@
     "from": "H2",
     "to": "NEVADA_LAKE_CARSON",
     "leg": "hub_dest",
-    "design": "mixed",
-    "length_mi": 527.7283,
-    "tunnel_mi": 10.49460000000002,
-    "n_stations": 10,
+    "design": "pipe",
+    "length_mi": 658.8034,
+    "tunnel_mi": 0.0,
+    "n_stations": 3,
     "d_in": 192,
     "n_pipes": 3,
     "n_corridors": 1,
-    "pump_kwh_per_af": 5539.922926829269,
-    "turbine_kwh_per_af": 4554.91000807143,
+    "pump_kwh_per_af": 1964.8126829268294,
+    "turbine_kwh_per_af": 1540.9378228520025,
     "start_ft": 7221.4,
     "end_ft": 3940.0,
-    "capex_usd": 52621461206.84139,
+    "capex_usd": 47616618974.81326,
     "maf_yr_sized": 3.9455,
-    "power_usd_kwh": 0.03,
+    "power_usd_kwh": 0.01,
     "route_file": "data/processed/routes/H2__NEVADA_LAKE_CARSON.csv",
-    "note": "ridges considered 22, tunnelled 3 ridges considered 22, tunnelled 0"
+    "note": "ridges considered 10, tunnelled 0"
    }
   ]
  }
